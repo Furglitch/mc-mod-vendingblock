@@ -49,6 +49,11 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
             graphics.blit(TEXTURE, x + TAB_X, y + TAB_Y, 0, 224, TAB_W, TAB_H, 384, 256);
         } else if (showAdmin) {
             graphics.blit(TEXTURE, x + this.imageWidth, y + TAB_Y, TAB_X, 0, ADMIN_PANEL_W, ADMIN_PANEL_H, 384, 256);
+
+            // Facade slot icon
+            if (!this.menu.getSlot(11).hasItem()) {
+                graphics.blit(TEXTURE, x + 179, y + 28, 32, 176, 16, 16, 384, 256);
+            }
         }
 
         // Tab icon (always visible)
@@ -66,9 +71,20 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && isMouseOverTab((int) mouseX, (int) mouseY)) {
             showAdmin = !showAdmin;
+            this.menu.setAdminOpen(showAdmin);
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int button) {
+        int panelX = guiLeft + this.imageWidth;
+        int panelY = guiTop + TAB_Y;
+        boolean overPanel = showAdmin
+            && mouseX >= panelX && mouseX < panelX + ADMIN_PANEL_W
+            && mouseY >= panelY && mouseY < panelY + ADMIN_PANEL_H;
+        return !overPanel && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, button);
     }
 
     private boolean isMouseOverTab(int mouseX, int mouseY) {

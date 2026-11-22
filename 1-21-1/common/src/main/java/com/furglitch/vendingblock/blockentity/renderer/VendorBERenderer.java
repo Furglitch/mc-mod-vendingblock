@@ -14,14 +14,18 @@ public class VendorBERenderer implements BlockEntityRenderer<VendorBE> {
 
     private final VendorBEProductRenderer productRenderer;
     private final VendorBEWarningRenderer warningRenderer;
+    private final VendorBEFacadeRenderer facadeRenderer;
 
     public VendorBERenderer(BlockEntityRendererProvider.Context context) {
         this.productRenderer = new VendorBEProductRenderer();
         this.warningRenderer = new VendorBEWarningRenderer();
+        this.facadeRenderer = new VendorBEFacadeRenderer();
     }
 
     @Override
     public void render(VendorBE entity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        facadeRenderer.renderFacade(entity, poseStack, bufferSource, packedLight, packedOverlay);
+
         ItemStack product = entity.getItem(10);
 
         if (!product.isEmpty()) {

@@ -2,6 +2,7 @@ package com.furglitch.vendingblock.blockentity;
 
 import java.util.UUID;
 
+import com.furglitch.vendingblock.block.VendorBlock;
 import com.furglitch.vendingblock.menu.VendorMenu;
 import com.furglitch.vendingblock.registry.BlockEntityRegistry;
 
@@ -17,15 +18,18 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class VendorBE extends BaseContainerBlockEntity {
 
-    public static final int SLOT_COUNT = 11;
+    public static final int SLOT_COUNT = 12;
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private UUID ownerID;
     private String ownerName;
@@ -68,6 +72,23 @@ public class VendorBE extends BaseContainerBlockEntity {
         return true;
     }
 
+    /**
+     * @return the facade block, or null if the facade slot is empty or doesn't hold a valid block.
+     */
+    public BlockState getFacadeState() {
+        ItemStack facade = getItem(11);
+        return isValidFacade(facade) ? ((BlockItem) facade.getItem()).getBlock().defaultBlockState() : null;
+    }
+
+    /**
+     * @return true if the stack is a block item for a full, model-rendered cube.
+     */
+    public static boolean isValidFacade(ItemStack stack) {
+        if (!(stack.getItem() instanceof BlockItem blockItem)) return false;
+        BlockState state = blockItem.getBlock().defaultBlockState();
+        return state.getRenderShape() == RenderShape.MODEL && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+    }
+
     @Override
     protected Component getDefaultName() {
         return Component.translatable("block.vendingblock.vending_block");
@@ -93,6 +114,17 @@ public class VendorBE extends BaseContainerBlockEntity {
         super.setItem(slot, stack);
         if (level != null && !level.isClientSide()) {
             level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        if (level != null && !level.isClientSide()) {
+            boolean hasFacade = getFacadeState() != null;
+            if (getBlockState().getValue(VendorBlock.FACADE) != hasFacade) {
+                level.setBlock(getBlockPos(), getBlockState().setValue(VendorBlock.FACADE, hasFacade), 3);
+            }
         }
     }
 

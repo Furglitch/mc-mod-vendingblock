@@ -21,7 +21,10 @@ public class VendorMenu extends AbstractContainerMenu {
     public static final int VENDOR_SLOTS   = 9;
     public static final int PRICE_SLOT     = 1;
     public static final int PRODUCT_SLOT   = 1;
-    public static final int CONTAINER_SIZE = VENDOR_SLOTS + PRICE_SLOT + PRODUCT_SLOT;
+    public static final int FACADE_SLOT    = 1;
+    public static final int CONTAINER_SIZE = VENDOR_SLOTS + PRICE_SLOT + PRODUCT_SLOT + FACADE_SLOT;
+
+    private boolean adminOpen = false;
 
     // CLIENT
     public VendorMenu(int syncId, Inventory playerInventory) {
@@ -52,6 +55,18 @@ public class VendorMenu extends AbstractContainerMenu {
         // Product slot
         addSlot(new Slot(container, 10, 116, 53));
 
+        // Facade slot
+        addSlot(new Slot(container, 11, 179, 28) {
+            @Override
+            public boolean mayPlace(ItemStack stack) { return VendorBE.isValidFacade(stack); }
+
+            @Override
+            public int getMaxStackSize() { return 1; }
+
+            @Override
+            public boolean isActive() { return adminOpen; }
+        });
+
         // Player inventory (27 slots)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -63,6 +78,10 @@ public class VendorMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
         }
+    }
+
+    public void setAdminOpen(boolean open) {
+        this.adminOpen = open;
     }
 
     @Override
@@ -86,7 +105,7 @@ public class VendorMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
             } else if (slotIndex < playerInventoryEnd) {
-                if (!moveItemStackTo(slotStack, 0, CONTAINER_SIZE, false)) {
+                if (!moveItemStackTo(slotStack, 0, CONTAINER_SIZE - FACADE_SLOT, false)) {
                     return ItemStack.EMPTY;
                 }
             } else if (slotIndex < playerHotbarEnd) {

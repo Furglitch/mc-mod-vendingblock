@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "facade=false": {
       "model": "vendingblock:block/vending_block"
+    },
+    "facade=true": {
+      "model": "vendingblock:block/vending_block_facade"
     }
   }
 }
