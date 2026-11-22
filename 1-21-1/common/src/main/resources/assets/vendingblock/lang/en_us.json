@@ -28,6 +28,7 @@
   "text.autoconfig.vendingblock.option.admin.breakLevel.gamemaster": "Game Master",
   "text.autoconfig.vendingblock.option.admin.breakLevel.admin": "Admin",
   "text.autoconfig.vendingblock.option.admin.breakLevel.serverOwner": "Server Owner",
+  "gui.vendingblock.admin": "ADMIN",
   "gui.vendingblock.infinite": "Infinite",
   "gui.vendingblock.infinite.tooltip": "Products are not taken from the vendor's inventory",
   "gui.vendingblock.discard": "Discard",

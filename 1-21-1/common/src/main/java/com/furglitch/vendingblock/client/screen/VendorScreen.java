@@ -29,7 +29,7 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
     private static final int ADMIN_PANEL_H = 152;
 
     private static final int TOGGLE_X = 179;
-    private static final int TOGGLE_Y = 50;
+    private static final int TOGGLE_Y = 64;
     private static final int TOGGLE_SPACING = 20;
 
     private boolean showAdmin = false;
@@ -63,6 +63,7 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
 
             // Admin toggles
             if (canAdmin()) {
+                graphics.drawString(this.font, Component.translatable("gui.vendingblock.admin"), x + TOGGLE_X, y + TOGGLE_Y - 12, 0x404040, false);
                 renderToggle(graphics, x, y, 0, this.menu.isInfinite(), "gui.vendingblock.infinite", mouseX, mouseY);
                 renderToggle(graphics, x, y, 1, this.menu.isDiscardPayment(), "gui.vendingblock.discard", mouseX, mouseY);
             }
