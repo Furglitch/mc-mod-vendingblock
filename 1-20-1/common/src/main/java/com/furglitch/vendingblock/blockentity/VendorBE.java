@@ -18,6 +18,7 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -33,6 +34,36 @@ public class VendorBE extends BaseContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private UUID ownerID;
     private String ownerName;
+    private boolean infinite;
+    private boolean discardPayment;
+
+    public final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case 0 -> infinite ? 1 : 0;
+                case 1 -> discardPayment ? 1 : 0;
+                default -> 0;
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+            switch (index) {
+                case 0 -> infinite = value == 1;
+                case 1 -> discardPayment = value == 1;
+            }
+            setChanged();
+            if (level != null && !level.isClientSide()) {
+                level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+            }
+        }
+
+        @Override
+        public int getCount() {
+            return 2;
+        }
+    };
 
     public VendorBE(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.VENDOR_BE.get(), pos, state);
@@ -56,12 +87,20 @@ public class VendorBE extends BaseContainerBlockEntity {
         return false;
     }
 
+    public boolean isInfinite() {
+        return infinite;
+    }
+
+    public boolean isDiscardPayment() {
+        return discardPayment;
+    }
+
     /**
      * @return true if slot 10 (product slot) has an item that is not in any of slots 0-8 (stock slots).
      */
     public boolean isOutOfStock() {
         ItemStack product = getItem(10);
-        if (product.isEmpty()) return false;
+        if (product.isEmpty() || infinite) return false;
 
         for (int i = 0; i <= 8; i++) {
             ItemStack stock = getItem(i);
@@ -174,6 +213,8 @@ public class VendorBE extends BaseContainerBlockEntity {
         ContainerHelper.saveAllItems(tag, items);
         if (this.ownerID != null) tag.putUUID("ownerID", this.ownerID);
         if (this.ownerName != null) tag.putString("ownerName", this.ownerName);
+        tag.putBoolean("infinite", this.infinite);
+        tag.putBoolean("discardPayment", this.discardPayment);
     }
 
     @Override
@@ -183,6 +224,8 @@ public class VendorBE extends BaseContainerBlockEntity {
         ContainerHelper.loadAllItems(tag, items);
         if (tag.hasUUID("ownerID")) this.ownerID = tag.getUUID("ownerID");
         if (tag.contains("ownerName")) this.ownerName = tag.getString("ownerName");
+        this.infinite = tag.getBoolean("infinite");
+        this.discardPayment = tag.getBoolean("discardPayment");
     }
 
     @Override

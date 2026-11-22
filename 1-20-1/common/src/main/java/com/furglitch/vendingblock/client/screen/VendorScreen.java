@@ -7,9 +7,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 
 @Environment(EnvType.CLIENT)
@@ -25,6 +27,10 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
 
     private static final int ADMIN_PANEL_W = 83;
     private static final int ADMIN_PANEL_H = 152;
+
+    private static final int TOGGLE_X = 179;
+    private static final int TOGGLE_Y = 50;
+    private static final int TOGGLE_SPACING = 20;
 
     private boolean showAdmin = false;
 
@@ -54,6 +60,12 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
             if (!this.menu.getSlot(11).hasItem()) {
                 graphics.blit(TEXTURE, x + 179, y + 28, 32, 176, 16, 16, 384, 256);
             }
+
+            // Admin toggles
+            if (canAdmin()) {
+                renderToggle(graphics, x, y, 0, this.menu.isInfinite(), "gui.vendingblock.infinite", mouseX, mouseY);
+                renderToggle(graphics, x, y, 1, this.menu.isDiscardPayment(), "gui.vendingblock.discard", mouseX, mouseY);
+            }
         }
 
         // Tab icon (always visible)
@@ -65,6 +77,21 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
+
+        if (showAdmin && canAdmin()) {
+            if (isMouseOverToggle(mouseX, mouseY, 0)) {
+                graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.infinite.tooltip"), 160), mouseX, mouseY);
+            } else if (isMouseOverToggle(mouseX, mouseY, 1)) {
+                graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.discard.tooltip"), 160), mouseX, mouseY);
+            }
+        }
+    }
+
+    private void renderToggle(GuiGraphics graphics, int x, int y, int index, boolean enabled, String label, int mouseX, int mouseY) {
+        int toggleY = y + TOGGLE_Y + index * TOGGLE_SPACING;
+        int u = (enabled ? 32 : 0) + (isMouseOverToggle(mouseX, mouseY, index) ? 16 : 0);
+        graphics.blit(TEXTURE, x + TOGGLE_X, toggleY, u, 208, 16, 16, 384, 256);
+        graphics.drawString(this.font, Component.translatable(label), x + TOGGLE_X + 20, toggleY + 4, 0x404040, false);
     }
 
     @Override
@@ -73,6 +100,15 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
             showAdmin = !showAdmin;
             this.menu.setAdminOpen(showAdmin);
             return true;
+        }
+        if (button == 0 && showAdmin && canAdmin()) {
+            for (int i = 0; i < 2; i++) {
+                if (isMouseOverToggle((int) mouseX, (int) mouseY, i)) {
+                    this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, i);
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    return true;
+                }
+            }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
@@ -85,6 +121,19 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
             && mouseX >= panelX && mouseX < panelX + ADMIN_PANEL_W
             && mouseY >= panelY && mouseY < panelY + ADMIN_PANEL_H;
         return !overPanel && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, button);
+    }
+
+    private boolean canAdmin() {
+        return this.minecraft != null && this.minecraft.player != null && this.minecraft.player.hasPermissions(2);
+    }
+
+    private boolean isMouseOverToggle(int mouseX, int mouseY, int index) {
+        int x = (this.width  - this.imageWidth)  / 2;
+        int y = (this.height - this.imageHeight) / 2;
+        int toggleScreenX = x + TOGGLE_X;
+        int toggleScreenY = y + TOGGLE_Y + index * TOGGLE_SPACING;
+        return mouseX >= toggleScreenX && mouseX < toggleScreenX + 16
+            && mouseY >= toggleScreenY && mouseY < toggleScreenY + 16;
     }
 
     private boolean isMouseOverTab(int mouseX, int mouseY) {

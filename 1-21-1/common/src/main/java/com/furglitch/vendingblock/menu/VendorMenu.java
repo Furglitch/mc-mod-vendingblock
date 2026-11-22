@@ -10,12 +10,15 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class VendorMenu extends AbstractContainerMenu {
 
     private final Container container;
+    private final ContainerData data;
     @Nullable public final VendorBE blockEntity;
 
     public static final int VENDOR_SLOTS   = 9;
@@ -28,19 +31,22 @@ public class VendorMenu extends AbstractContainerMenu {
 
     // CLIENT
     public VendorMenu(int syncId, Inventory playerInventory) {
-        this(syncId, playerInventory, new SimpleContainer(CONTAINER_SIZE));
+        this(syncId, playerInventory, new SimpleContainer(CONTAINER_SIZE), new SimpleContainerData(2));
     }
 
     // SERVER
     public VendorMenu(int syncId, Inventory playerInventory, VendorBE blockEntity) {
-        this(syncId, playerInventory, (Container) blockEntity);
+        this(syncId, playerInventory, blockEntity, blockEntity.data);
     }
 
-    private VendorMenu(int syncId, Inventory playerInventory, Container container) {
+    private VendorMenu(int syncId, Inventory playerInventory, Container container, ContainerData data) {
         super(MenuRegistry.VENDOR_MENU.get(), syncId);
         this.container = container;
+        this.data = data;
         this.blockEntity = container instanceof VendorBE be ? be : null;
         checkContainerSize(container, CONTAINER_SIZE);
+        checkContainerDataCount(data, 2);
+        addDataSlots(data);
 
         // Vendor stock slots (3x3)
         for (int row = 0; row < 3; row++) {
@@ -82,6 +88,21 @@ public class VendorMenu extends AbstractContainerMenu {
 
     public void setAdminOpen(boolean open) {
         this.adminOpen = open;
+    }
+
+    public boolean isInfinite() {
+        return data.get(0) == 1;
+    }
+
+    public boolean isDiscardPayment() {
+        return data.get(1) == 1;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (!player.hasPermissions(2) || id < 0 || id >= data.getCount()) return false;
+        data.set(id, data.get(id) == 1 ? 0 : 1);
+        return true;
     }
 
     @Override

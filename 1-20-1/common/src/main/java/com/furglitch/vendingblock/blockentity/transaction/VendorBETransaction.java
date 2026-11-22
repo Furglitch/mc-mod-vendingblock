@@ -101,7 +101,7 @@ public class VendorBETransaction {
     }
 
     public static boolean checkStock(VendorBE vendor, ItemStack product) {
-        if (product.isEmpty()) return true;
+        if (product.isEmpty() || vendor.isInfinite()) return true;
 
         int stock = 0;
         for (int i = 0; i <= 8; i++) {
@@ -114,7 +114,7 @@ public class VendorBETransaction {
     }
 
     public static boolean checkStockSpace(VendorBE vendor, ItemStack product, ItemStack price) {
-        if (price.isEmpty()) return true;
+        if (price.isEmpty() || vendor.isDiscardPayment()) return true;
 
         ItemStack[] fakeInv = new ItemStack[9];
         for (int i = 0; i < 9; i++) {
@@ -122,7 +122,7 @@ public class VendorBETransaction {
         }
 
         // Simulate removing product from vendor stock
-        int productCount = product.getCount();
+        int productCount = vendor.isInfinite() ? 0 : product.getCount();
         for (int i = 0; i < 9 && productCount > 0; i++) {
             ItemStack slot = fakeInv[i];
             if (slot.isEmpty()) continue;
@@ -163,6 +163,8 @@ public class VendorBETransaction {
             }
         }
 
+        if (vendor.isDiscardPayment()) return;
+
         // Add price to vendor stock slots (0-8)
         int transfer = price.getCount() - cost;
         for (int i = 0; i <= 8 && transfer > 0; i++) {
@@ -185,7 +187,7 @@ public class VendorBETransaction {
     }
 
     private static void giveProduct(Player buyer, VendorBE vendor, ItemStack product) {
-        int stock = product.getCount();
+        int stock = vendor.isInfinite() ? 0 : product.getCount();
         // Remove product from vendor stock slots (0-8)
         for (int i = 0; i <= 8 && stock > 0; i++) {
             ItemStack slot = vendor.getItem(i);
