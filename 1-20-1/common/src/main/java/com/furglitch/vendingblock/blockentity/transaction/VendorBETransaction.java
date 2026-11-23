@@ -14,6 +14,11 @@ public class VendorBETransaction {
         ItemStack price = vendor.getItem(9);
         if (product.isEmpty() && price.isEmpty()) return;
 
+        if (vendor.hasReachedLimit(buyer)) {
+            buyer.sendSystemMessage(Component.translatable("msg.vendingblock.limit", vendor.getTransactionLimit()));
+            return;
+        }
+
         boolean playerHasPayment = checkInventory(buyer, price);
         boolean playerHasSpace = checkInventorySpace(buyer, price, product);
         boolean blockHasStock = checkStock(vendor, product);
@@ -23,18 +28,21 @@ public class VendorBETransaction {
             // Purchase: player pays price, receives product
             giveProduct(buyer, vendor, product);
             receivePayment(buyer, vendor, price);
+            vendor.addTransaction(buyer);
             syncVendor(vendor);
             buyer.sendSystemMessage(Component.translatable("msg.vendingblock.sell", product.getCount(), product.getHoverName(), price.getCount(), price.getHoverName()));
 
         } else if (playerHasSpace && blockHasStock && !product.isEmpty() && price.isEmpty()) {
             // Giveaway: product is free
             giveProduct(buyer, vendor, product);
+            vendor.addTransaction(buyer);
             syncVendor(vendor);
             buyer.sendSystemMessage(Component.translatable("msg.vendingblock.giveaway", product.getCount(), product.getHoverName()));
 
         } else if (playerHasPayment && blockHasSpace && product.isEmpty() && !price.isEmpty()) {
             // Donation: player sends price, receives nothing
             receivePayment(buyer, vendor, price);
+            vendor.addTransaction(buyer);
             syncVendor(vendor);
             buyer.sendSystemMessage(Component.translatable("msg.vendingblock.request", price.getCount(), price.getHoverName()));
 

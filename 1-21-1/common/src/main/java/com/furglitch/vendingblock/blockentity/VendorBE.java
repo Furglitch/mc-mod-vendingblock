@@ -1,5 +1,7 @@
 package com.furglitch.vendingblock.blockentity;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 import com.furglitch.vendingblock.block.VendorBlock;
@@ -10,6 +12,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -36,6 +40,8 @@ public class VendorBE extends BaseContainerBlockEntity {
     private String ownerName;
     private boolean infinite;
     private boolean discardPayment;
+    private int transactionLimit;
+    private final Map<UUID, Integer> transactions = new HashMap<>();
 
     public final ContainerData data = new ContainerData() {
         @Override
@@ -43,6 +49,7 @@ public class VendorBE extends BaseContainerBlockEntity {
             return switch (index) {
                 case 0 -> infinite ? 1 : 0;
                 case 1 -> discardPayment ? 1 : 0;
+                case 2 -> transactionLimit;
                 default -> 0;
             };
         }
@@ -52,6 +59,7 @@ public class VendorBE extends BaseContainerBlockEntity {
             switch (index) {
                 case 0 -> infinite = value == 1;
                 case 1 -> discardPayment = value == 1;
+                case 2 -> transactionLimit = value;
             }
             setChanged();
             if (level != null && !level.isClientSide()) {
@@ -61,7 +69,7 @@ public class VendorBE extends BaseContainerBlockEntity {
 
         @Override
         public int getCount() {
-            return 2;
+            return 3;
         }
     };
 
@@ -93,6 +101,19 @@ public class VendorBE extends BaseContainerBlockEntity {
 
     public boolean isDiscardPayment() {
         return discardPayment;
+    }
+
+    public int getTransactionLimit() {
+        return transactionLimit;
+    }
+
+    public boolean hasReachedLimit(Player player) {
+        return transactionLimit > 0 && transactions.getOrDefault(player.getUUID(), 0) >= transactionLimit;
+    }
+
+    public void addTransaction(Player player) {
+        transactions.merge(player.getUUID(), 1, Integer::sum);
+        setChanged();
     }
 
     /**
@@ -180,6 +201,15 @@ public class VendorBE extends BaseContainerBlockEntity {
         if (this.ownerName != null) tag.putString("ownerName", this.ownerName);
         tag.putBoolean("infinite", this.infinite);
         tag.putBoolean("discardPayment", this.discardPayment);
+        tag.putInt("transactionLimit", this.transactionLimit);
+        ListTag transactionList = new ListTag();
+        transactions.forEach((id, count) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putUUID("id", id);
+            entry.putInt("count", count);
+            transactionList.add(entry);
+        });
+        tag.put("transactions", transactionList);
     }
 
     @Override
@@ -191,6 +221,14 @@ public class VendorBE extends BaseContainerBlockEntity {
         if (tag.contains("ownerName")) this.ownerName = tag.getString("ownerName");
         this.infinite = tag.getBoolean("infinite");
         this.discardPayment = tag.getBoolean("discardPayment");
+        this.transactionLimit = tag.getInt("transactionLimit");
+        if (tag.contains("transactions")) {
+            transactions.clear();
+            for (Tag entry : tag.getList("transactions", Tag.TAG_COMPOUND)) {
+                CompoundTag compound = (CompoundTag) entry;
+                transactions.put(compound.getUUID("id"), compound.getInt("count"));
+            }
+        }
     }
 
     @Override
@@ -200,7 +238,9 @@ public class VendorBE extends BaseContainerBlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+        CompoundTag tag = saveWithoutMetadata(registries);
+        tag.remove("transactions");
+        return tag;
     }
 
     public static class Ticker<T extends VendorBE> implements BlockEntityTicker<T> {

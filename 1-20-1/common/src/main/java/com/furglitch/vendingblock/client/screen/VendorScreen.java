@@ -28,8 +28,11 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
     private static final int ADMIN_PANEL_W = 83;
     private static final int ADMIN_PANEL_H = 152;
 
+    private static final int LIMIT_X = 179;
+    private static final int LIMIT_Y = 50;
+
     private static final int TOGGLE_X = 179;
-    private static final int TOGGLE_Y = 64;
+    private static final int TOGGLE_Y = 96;
     private static final int TOGGLE_SPACING = 20;
 
     private boolean showAdmin = false;
@@ -61,6 +64,14 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
                 graphics.blit(TEXTURE, x + 179, y + 28, 32, 176, 16, 16, 384, 256);
             }
 
+            // Trade limit
+            int limit = this.menu.getTransactionLimit();
+            Component limitText = limit == 0 ? Component.translatable("gui.vendingblock.limit.none") : Component.literal(String.valueOf(limit));
+            graphics.drawString(this.font, Component.translatable("gui.vendingblock.limit"), x + LIMIT_X, y + LIMIT_Y, 0x404040, false);
+            renderLimitButton(graphics, x + LIMIT_X, y + LIMIT_Y + 10, 16, isMouseOver(mouseX, mouseY, LIMIT_X, LIMIT_Y + 10, 16, 16));
+            graphics.drawString(this.font, limitText, x + LIMIT_X + 30 - this.font.width(limitText) / 2, y + LIMIT_Y + 14, 0x404040, false);
+            renderLimitButton(graphics, x + LIMIT_X + 44, y + LIMIT_Y + 10, 0, isMouseOver(mouseX, mouseY, LIMIT_X + 44, LIMIT_Y + 10, 16, 16));
+
             // Admin toggles
             if (canAdmin()) {
                 graphics.drawString(this.font, Component.translatable("gui.vendingblock.admin"), x + TOGGLE_X, y + TOGGLE_Y - 12, 0x404040, false);
@@ -79,6 +90,10 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
 
+        if (showAdmin && isMouseOver(mouseX, mouseY, LIMIT_X, LIMIT_Y + 10, 60, 16)) {
+            graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.limit.tooltip"), 160), mouseX, mouseY);
+        }
+
         if (showAdmin && canAdmin()) {
             if (isMouseOverToggle(mouseX, mouseY, 0)) {
                 graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.infinite.tooltip"), 160), mouseX, mouseY);
@@ -86,6 +101,11 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
                 graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.discard.tooltip"), 160), mouseX, mouseY);
             }
         }
+    }
+
+    private void renderLimitButton(GuiGraphics graphics, int buttonX, int buttonY, int iconU, boolean hovered) {
+        graphics.blit(TEXTURE, buttonX, buttonY, hovered ? 16 : 0, 208, 16, 16, 384, 256);
+        graphics.blit(TEXTURE, buttonX, buttonY, iconU, 176, 16, 16, 384, 256);
     }
 
     private void renderToggle(GuiGraphics graphics, int x, int y, int index, boolean enabled, String label, int mouseX, int mouseY) {
@@ -102,11 +122,21 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
             this.menu.setAdminOpen(showAdmin);
             return true;
         }
+        if (button == 0 && showAdmin) {
+            int step = hasShiftDown() ? 2 : 0;
+            if (isMouseOver((int) mouseX, (int) mouseY, LIMIT_X, LIMIT_Y + 10, 16, 16)) {
+                clickButton(2 + step);
+                return true;
+            }
+            if (isMouseOver((int) mouseX, (int) mouseY, LIMIT_X + 44, LIMIT_Y + 10, 16, 16)) {
+                clickButton(3 + step);
+                return true;
+            }
+        }
         if (button == 0 && showAdmin && canAdmin()) {
             for (int i = 0; i < 2; i++) {
                 if (isMouseOverToggle((int) mouseX, (int) mouseY, i)) {
-                    this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, i);
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    clickButton(i);
                     return true;
                 }
             }
@@ -124,17 +154,24 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
         return !overPanel && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, button);
     }
 
+    private void clickButton(int id) {
+        this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, id);
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+    }
+
     private boolean canAdmin() {
         return this.minecraft != null && this.minecraft.player != null && this.minecraft.player.hasPermissions(2);
     }
 
     private boolean isMouseOverToggle(int mouseX, int mouseY, int index) {
-        int x = (this.width  - this.imageWidth)  / 2;
-        int y = (this.height - this.imageHeight) / 2;
-        int toggleScreenX = x + TOGGLE_X;
-        int toggleScreenY = y + TOGGLE_Y + index * TOGGLE_SPACING;
-        return mouseX >= toggleScreenX && mouseX < toggleScreenX + 16
-            && mouseY >= toggleScreenY && mouseY < toggleScreenY + 16;
+        return isMouseOver(mouseX, mouseY, TOGGLE_X, TOGGLE_Y + index * TOGGLE_SPACING, 16, 16);
+    }
+
+    private boolean isMouseOver(int mouseX, int mouseY, int relX, int relY, int w, int h) {
+        int x = (this.width  - this.imageWidth)  / 2 + relX;
+        int y = (this.height - this.imageHeight) / 2 + relY;
+        return mouseX >= x && mouseX < x + w
+            && mouseY >= y && mouseY < y + h;
     }
 
     private boolean isMouseOverTab(int mouseX, int mouseY) {

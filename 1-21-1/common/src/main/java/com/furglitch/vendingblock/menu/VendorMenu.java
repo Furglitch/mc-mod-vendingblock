@@ -5,6 +5,7 @@ import org.jetbrains.annotations.Nullable;
 import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.registry.MenuRegistry;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -31,7 +32,7 @@ public class VendorMenu extends AbstractContainerMenu {
 
     // CLIENT
     public VendorMenu(int syncId, Inventory playerInventory) {
-        this(syncId, playerInventory, new SimpleContainer(CONTAINER_SIZE), new SimpleContainerData(2));
+        this(syncId, playerInventory, new SimpleContainer(CONTAINER_SIZE), new SimpleContainerData(3));
     }
 
     // SERVER
@@ -45,7 +46,7 @@ public class VendorMenu extends AbstractContainerMenu {
         this.data = data;
         this.blockEntity = container instanceof VendorBE be ? be : null;
         checkContainerSize(container, CONTAINER_SIZE);
-        checkContainerDataCount(data, 2);
+        checkContainerDataCount(data, 3);
         addDataSlots(data);
 
         // Vendor stock slots (3x3)
@@ -98,11 +99,32 @@ public class VendorMenu extends AbstractContainerMenu {
         return data.get(1) == 1;
     }
 
+    public int getTransactionLimit() {
+        return data.get(2);
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (!player.hasPermissions(2) || id < 0 || id >= data.getCount()) return false;
-        data.set(id, data.get(id) == 1 ? 0 : 1);
-        return true;
+        // Admin toggles
+        if (id == 0 || id == 1) {
+            if (!player.hasPermissions(2)) return false;
+            data.set(id, data.get(id) == 1 ? 0 : 1);
+            return true;
+        }
+
+        // Trade limit: 2 = -1, 3 = +1, 4 = -10, 5 = +10
+        if (id >= 2 && id <= 5) {
+            if (blockEntity == null || !blockEntity.isOwner(player)) return false;
+            int step = switch (id) {
+                case 2 -> -1;
+                case 3 -> 1;
+                case 4 -> -10;
+                default -> 10;
+            };
+            data.set(2, Mth.clamp(data.get(2) + step, 0, 999));
+            return true;
+        }
+        return false;
     }
 
     @Override
