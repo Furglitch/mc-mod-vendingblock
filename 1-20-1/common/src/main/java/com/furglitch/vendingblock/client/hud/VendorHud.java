@@ -22,7 +22,7 @@ public class VendorHud {
     private static final int COLOR_LABEL = 0xAAAAAA;
     private static final int COLOR_ERROR = 0xFF5555;
 
-    private record Line(Component text, ItemStack icon, int color) {
+    public record Line(Component text, ItemStack icon, int color) {
         int height() { return icon.isEmpty() ? 10 : 18; }
     }
 
@@ -61,7 +61,7 @@ public class VendorHud {
         }
     }
 
-    private static List<Line> getLines(VendorBE vendor) {
+    public static List<Line> getLines(VendorBE vendor) {
         List<Line> lines = new ArrayList<>();
         ItemStack product = vendor.getItem(10);
         ItemStack price = vendor.getItem(9);

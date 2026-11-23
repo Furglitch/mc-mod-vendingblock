@@ -39,6 +39,9 @@ dependencies {
     // Cloth Config API.
     modImplementation "me.shedaniel.cloth:cloth-config-forge:${project.clothconfig_version}"
 
+    // Jade (dev runs only — not a compile or published dependency).
+    modLocalRuntime "maven.modrinth:jade:${project.jade_version}+forge"
+
     common(project(path: ':v1201common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':v1201common', configuration: 'transformProductionForge')
 }

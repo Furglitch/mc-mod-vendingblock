@@ -15,4 +15,7 @@ dependencies {
     modImplementation("me.shedaniel.cloth:cloth-config-fabric:${project.clothconfig_version}") {
         exclude(group: "net.fabricmc.fabric-api")
     }
+
+    // Jade (optional — vendor info in the Jade tooltip).
+    modCompileOnly "maven.modrinth:jade:${project.jade_version}+fabric"
 }

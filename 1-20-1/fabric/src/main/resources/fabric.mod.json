@@ -16,6 +16,9 @@
     "client": [
       "com.furglitch.vendingblock.fabric.VendingBlockFabricClient"
     ],
+    "jade": [
+      "com.furglitch.vendingblock.integration.jade.JadePlugin"
+    ],
     "modmenu": [
       "com.furglitch.vendingblock.fabric.integration.ModMenu"
     ]
