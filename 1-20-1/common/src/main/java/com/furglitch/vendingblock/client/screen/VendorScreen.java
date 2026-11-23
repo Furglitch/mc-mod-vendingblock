@@ -86,10 +86,11 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
         } else if (showAdmin) {
             graphics.blit(TEXTURE, x + this.imageWidth, y + TAB_Y, TAB_X, 0, ADMIN_PANEL_W, ADMIN_PANEL_H, 384, 256);
 
-            // Facade slot icon
+            // Facade slot
             if (!this.menu.getSlot(11).hasItem()) {
                 graphics.blit(TEXTURE, x + 179, y + 28, 32, 176, 16, 16, 384, 256);
             }
+            graphics.drawString(this.font, Component.translatable("gui.vendingblock.facade"), x + 199, y + 32, 0x404040, false);
 
             // Trade limit
             int limit = this.menu.getTransactionLimit();
@@ -122,6 +123,8 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
                 graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.price.tooltip"), 160), mouseX, mouseY);
             } else if (this.hoveredSlot.index == 10) {
                 graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.product.tooltip"), 160), mouseX, mouseY);
+            } else if (this.hoveredSlot.index == 11) {
+                graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.facade.tooltip"), 160), mouseX, mouseY);
             }
         }
 
