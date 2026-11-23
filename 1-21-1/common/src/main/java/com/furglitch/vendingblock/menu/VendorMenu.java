@@ -11,6 +11,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -57,15 +58,15 @@ public class VendorMenu extends AbstractContainerMenu {
         }
 
         // Price slot
-        addSlot(new Slot(container, 9, 116, 53));
+        addSlot(new GhostSlot(container, 9, 116, 53));
 
         // Product slot
-        addSlot(new Slot(container, 10, 116, 17));
+        addSlot(new GhostSlot(container, 10, 116, 17));
 
         // Facade slot
-        addSlot(new Slot(container, 11, 179, 28) {
+        addSlot(new GhostSlot(container, 11, 179, 28) {
             @Override
-            public boolean mayPlace(ItemStack stack) { return VendorBE.isValidFacade(stack); }
+            public boolean accepts(ItemStack stack) { return VendorBE.isValidFacade(stack); }
 
             @Override
             public int getMaxStackSize() { return 1; }
@@ -103,6 +104,42 @@ public class VendorMenu extends AbstractContainerMenu {
         return data.get(2);
     }
 
+    public boolean canGhost(Slot slot, ItemStack stack) {
+        return slot instanceof GhostSlot ghost && ghost.isActive() && !stack.isEmpty() && ghost.accepts(stack);
+    }
+
+    public void setGhost(int slotIndex, ItemStack stack) {
+        if (slotIndex < 0 || slotIndex >= slots.size() || !(slots.get(slotIndex) instanceof GhostSlot ghost)) return;
+        if (stack.isEmpty()) {
+            ghost.set(ItemStack.EMPTY);
+        } else if (ghost.accepts(stack)) {
+            ghost.set(stack.copyWithCount(Math.min(stack.getCount(), ghost.getMaxStackSize(stack))));
+        }
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        // Ghost slots copy the carried item instead of taking it. Right-click copies a single item.
+        if (slotId >= 0 && slotId < slots.size() && slots.get(slotId) instanceof GhostSlot) {
+            if (clickType == ClickType.PICKUP || clickType == ClickType.QUICK_MOVE) {
+                ItemStack carried = getCarried();
+                setGhost(slotId, button == 1 && !carried.isEmpty() ? carried.copyWithCount(1) : carried);
+            }
+            return;
+        }
+        super.clicked(slotId, button, clickType, player);
+    }
+
+    @Override
+    public boolean canDragTo(Slot slot) {
+        return !(slot instanceof GhostSlot);
+    }
+
+    @Override
+    public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+        return !(slot instanceof GhostSlot);
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         // Admin toggles
@@ -115,16 +152,29 @@ public class VendorMenu extends AbstractContainerMenu {
         // Trade limit: 2 = -1, 3 = +1, 4 = -10, 5 = +10
         if (id >= 2 && id <= 5) {
             if (blockEntity == null || !blockEntity.isOwner(player)) return false;
-            int step = switch (id) {
-                case 2 -> -1;
-                case 3 -> 1;
-                case 4 -> -10;
-                default -> 10;
-            };
-            data.set(2, Mth.clamp(data.get(2) + step, 0, 999));
+            data.set(2, Mth.clamp(data.get(2) + step(id - 2), 0, 999));
+            return true;
+        }
+
+        // Price amount: 6 = -1, 7 = +1, 8 = -10, 9 = +10
+        // Product amount: 10 = -1, 11 = +1, 12 = -10, 13 = +10
+        if (id >= 6 && id <= 13) {
+            int slot = id < 10 ? 9 : 10;
+            ItemStack stack = container.getItem(slot);
+            if (stack.isEmpty()) return false;
+            container.setItem(slot, stack.copyWithCount(Mth.clamp(stack.getCount() + step((id - 6) % 4), 1, stack.getMaxStackSize())));
             return true;
         }
         return false;
+    }
+
+    private static int step(int offset) {
+        return switch (offset) {
+            case 0 -> -1;
+            case 1 -> 1;
+            case 2 -> -10;
+            default -> 10;
+        };
     }
 
     @Override
@@ -148,7 +198,7 @@ public class VendorMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
             } else if (slotIndex < playerInventoryEnd) {
-                if (!moveItemStackTo(slotStack, 0, CONTAINER_SIZE - FACADE_SLOT, false)) {
+                if (!moveItemStackTo(slotStack, 0, 9, false)) {
                     return ItemStack.EMPTY;
                 }
             } else if (slotIndex < playerHotbarEnd) {
@@ -171,5 +221,27 @@ public class VendorMenu extends AbstractContainerMenu {
             slot.onTake(player, slotStack);
         }
         return returnStack;
+    }
+
+    /** A slot holding a copy of an item, set by clicking or by dragging from a recipe viewer. */
+    public static class GhostSlot extends Slot {
+
+        public GhostSlot(Container container, int slot, int x, int y) {
+            super(container, slot, x, y);
+        }
+
+        public boolean accepts(ItemStack stack) {
+            return true;
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return false;
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return false;
+        }
     }
 }

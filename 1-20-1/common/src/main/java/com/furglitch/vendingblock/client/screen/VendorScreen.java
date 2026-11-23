@@ -4,6 +4,8 @@ import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.menu.VendorMenu;
 import com.furglitch.vendingblock.network.VendorNetwork;
 
+import java.util.List;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
@@ -11,12 +13,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 
 @Environment(EnvType.CLIENT)
 public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
@@ -190,6 +194,17 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        // Price and product amount
+        if (this.hoveredSlot != null && (this.hoveredSlot.index == 9 || this.hoveredSlot.index == 10) && this.hoveredSlot.hasItem() && delta != 0) {
+            int id = (this.hoveredSlot.index == 9 ? 6 : 10) + (delta > 0 ? 1 : 0) + (hasShiftDown() ? 2 : 0);
+            this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, id);
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (ownerBox.isFocused()) {
             if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
@@ -216,6 +231,17 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
             && mouseX >= panelX && mouseX < panelX + ADMIN_PANEL_W
             && mouseY >= panelY && mouseY < panelY + ADMIN_PANEL_H;
         return !overPanel && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, button);
+    }
+
+    /** Screen areas outside the main panel, kept clear by recipe viewers. */
+    public List<Rect2i> getExtraAreas() {
+        return showAdmin
+            ? List.of(new Rect2i(this.leftPos + this.imageWidth, this.topPos + TAB_Y, ADMIN_PANEL_W, ADMIN_PANEL_H))
+            : List.of(new Rect2i(this.leftPos + TAB_X, this.topPos + TAB_Y, TAB_W, TAB_H));
+    }
+
+    public Rect2i getSlotArea(Slot slot) {
+        return new Rect2i(this.leftPos + slot.x, this.topPos + slot.y, 16, 16);
     }
 
     private void clickButton(int id) {

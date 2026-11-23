@@ -41,8 +41,9 @@ dependencies {
     // ModMenu (optional — provides Config button on the Fabric mod list).
     modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 
-    // Jade (dev runs only — not a compile or published dependency).
+    // Jade and JEI (dev runs only — not compile or published dependencies).
     modLocalRuntime "maven.modrinth:jade:${project.jade_version}+fabric"
+    modLocalRuntime "mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}"
 
     common(project(path: ':v1201common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':v1201common', configuration: 'transformProductionFabric')

@@ -19,6 +19,12 @@
     "jade": [
       "com.furglitch.vendingblock.integration.jade.JadePlugin"
     ],
+    "jei_mod_plugin": [
+      "com.furglitch.vendingblock.integration.jei.VendorJeiPlugin"
+    ],
+    "emi": [
+      "com.furglitch.vendingblock.integration.emi.VendorEmiPlugin"
+    ],
     "modmenu": [
       "com.furglitch.vendingblock.fabric.integration.ModMenu"
     ]

@@ -40,8 +40,9 @@ dependencies {
     // Cloth Config API.
     modImplementation "me.shedaniel.cloth:cloth-config-neoforge:${project.clothconfig_version}"
 
-    // Jade (dev runs only — not a compile or published dependency).
+    // Jade and JEI (dev runs only — not compile or published dependencies).
     modLocalRuntime "maven.modrinth:jade:${project.jade_version}+neoforge"
+    modLocalRuntime "mezz.jei:jei-${project.minecraft_version}-neoforge:${project.jei_version}"
 
     common(project(path: ':v1211common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':v1211common', configuration: 'transformProductionNeoForge')

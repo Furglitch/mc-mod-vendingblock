@@ -18,4 +18,8 @@ dependencies {
 
     // Jade (optional — vendor info in the Jade tooltip).
     modCompileOnly "maven.modrinth:jade:${project.jade_version}+fabric"
+
+    // JEI and EMI (optional — ghost ingredient dragging).
+    modCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}"
+    modCompileOnly "dev.emi:emi-xplat-intermediary:${project.emi_version}+${project.minecraft_version}:api"
 }
