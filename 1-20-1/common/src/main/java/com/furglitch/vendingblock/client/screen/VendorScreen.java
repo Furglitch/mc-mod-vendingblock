@@ -72,6 +72,14 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
         // Main trade panel
         graphics.blit(TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 384, 256);
 
+        // Price and product slot icons
+        if (!this.menu.getSlot(9).hasItem()) {
+            graphics.blit(TEXTURE, x + 116, y + 17, 16, 176, 16, 16, 384, 256);
+        }
+        if (!this.menu.getSlot(10).hasItem()) {
+            graphics.blit(TEXTURE, x + 116, y + 53, 0, 176, 16, 16, 384, 256);
+        }
+
         // Admin panel
         if (!showAdmin) {
             graphics.blit(TEXTURE, x + TAB_X, y + TAB_Y, 0, 224, TAB_W, TAB_H, 384, 256);
@@ -108,6 +116,14 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
+
+        if (this.hoveredSlot != null && !this.hoveredSlot.hasItem() && this.menu.getCarried().isEmpty()) {
+            if (this.hoveredSlot.index == 9) {
+                graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.price.tooltip"), 160), mouseX, mouseY);
+            } else if (this.hoveredSlot.index == 10) {
+                graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.product.tooltip"), 160), mouseX, mouseY);
+            }
+        }
 
         if (showAdmin && isMouseOver(mouseX, mouseY, LIMIT_X, LIMIT_Y + 10, 60, 16)) {
             graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.limit.tooltip"), 160), mouseX, mouseY);

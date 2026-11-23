@@ -28,6 +28,8 @@
   "text.autoconfig.vendingblock.option.admin.breakLevel.gamemaster": "Game Master",
   "text.autoconfig.vendingblock.option.admin.breakLevel.admin": "Admin",
   "text.autoconfig.vendingblock.option.admin.breakLevel.serverOwner": "Server Owner",
+  "gui.vendingblock.price.tooltip": "Price: the item and amount buyers pay. Leave empty to give the product away.",
+  "gui.vendingblock.product.tooltip": "Product: the item and amount buyers receive. Leave empty to accept donations.",
   "gui.vendingblock.limit": "Trade Limit",
   "gui.vendingblock.limit.none": "\u221e",
   "gui.vendingblock.limit.tooltip": "Transactions each player can make with this vendor. Shift-click to change by 10.",
