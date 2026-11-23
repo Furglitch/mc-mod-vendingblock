@@ -74,10 +74,10 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
 
         // Price and product slot icons
         if (!this.menu.getSlot(9).hasItem()) {
-            graphics.blit(TEXTURE, x + 116, y + 17, 16, 176, 16, 16, 384, 256);
+            graphics.blit(TEXTURE, x + 116, y + 53, 16, 176, 16, 16, 384, 256);
         }
         if (!this.menu.getSlot(10).hasItem()) {
-            graphics.blit(TEXTURE, x + 116, y + 53, 0, 176, 16, 16, 384, 256);
+            graphics.blit(TEXTURE, x + 116, y + 17, 0, 176, 16, 16, 384, 256);
         }
 
         // Admin panel

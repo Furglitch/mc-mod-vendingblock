@@ -57,10 +57,10 @@ public class VendorMenu extends AbstractContainerMenu {
         }
 
         // Price slot
-        addSlot(new Slot(container, 9, 116, 17));
+        addSlot(new Slot(container, 9, 116, 53));
 
         // Product slot
-        addSlot(new Slot(container, 10, 116, 53));
+        addSlot(new Slot(container, 10, 116, 17));
 
         // Facade slot
         addSlot(new Slot(container, 11, 179, 28) {
