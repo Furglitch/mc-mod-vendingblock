@@ -83,6 +83,13 @@ public class VendorBE extends BaseContainerBlockEntity {
         setChanged();
     }
 
+    public void setOwnerName(String name) {
+        Player player = level != null && level.getServer() != null ? level.getServer().getPlayerList().getPlayerByName(name) : null;
+        this.ownerID = player != null ? player.getUUID() : null;
+        this.ownerName = name;
+        setChanged();
+    }
+
     public boolean isOwner(Player player) {
         if (this.ownerID != null && this.ownerID.equals(player.getUUID())) {
             return true;

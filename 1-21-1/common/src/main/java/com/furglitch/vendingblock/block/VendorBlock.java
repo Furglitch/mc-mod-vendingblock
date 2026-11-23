@@ -60,7 +60,7 @@ public class VendorBlock extends BaseEntityBlock {
         if (!level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof VendorBE vendorBE) {
-                if (vendorBE.isOwner(player)) {
+                if (vendorBE.isOwner(player) || (player.isShiftKeyDown() && player.hasPermissions(2))) {
                     player.openMenu(vendorBE);
                 } else {
                     VendorBETransaction.purchase(level, player, vendorBE);

@@ -2,11 +2,15 @@ package com.furglitch.vendingblock.client.screen;
 
 import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.menu.VendorMenu;
+import com.furglitch.vendingblock.network.VendorNetwork;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.ChatFormatting;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -35,13 +39,28 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
     private static final int TOGGLE_Y = 96;
     private static final int TOGGLE_SPACING = 20;
 
+    private static final int OWNER_X = 179;
+    private static final int OWNER_Y = 142;
+
     private boolean showAdmin = false;
+    private EditBox ownerBox;
 
     public VendorScreen(VendorMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageWidth  = 176;
         this.imageHeight = 166;
         this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        ownerBox = new EditBox(this.font, this.leftPos + OWNER_X, this.topPos + OWNER_Y, 74, 12, Component.translatable("gui.vendingblock.owner"));
+        ownerBox.setMaxLength(16);
+        ownerBox.setFilter(s -> s.matches("[A-Za-z0-9_]*"));
+        ownerBox.setHint(Component.translatable("gui.vendingblock.owner").withStyle(ChatFormatting.DARK_GRAY));
+        ownerBox.visible = showAdmin && canAdmin();
+        addRenderableWidget(ownerBox);
     }
 
     @Override
@@ -99,6 +118,8 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
                 graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.infinite.tooltip"), 160), mouseX, mouseY);
             } else if (isMouseOverToggle(mouseX, mouseY, 1)) {
                 graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.discard.tooltip"), 160), mouseX, mouseY);
+            } else if (ownerBox.isMouseOver(mouseX, mouseY) && !ownerBox.isFocused()) {
+                graphics.renderTooltip(this.font, this.font.split(Component.translatable("gui.vendingblock.owner.tooltip"), 160), mouseX, mouseY);
             }
         }
     }
@@ -117,9 +138,14 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (!ownerBox.isMouseOver(mouseX, mouseY)) {
+            ownerBox.setFocused(false);
+        }
         if (button == 0 && isMouseOverTab((int) mouseX, (int) mouseY)) {
             showAdmin = !showAdmin;
             this.menu.setAdminOpen(showAdmin);
+            ownerBox.visible = showAdmin && canAdmin();
+            ownerBox.setFocused(false);
             return true;
         }
         if (button == 0 && showAdmin) {
@@ -142,6 +168,25 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (ownerBox.isFocused()) {
+            if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
+                String name = ownerBox.getValue().trim();
+                if (!name.isEmpty()) {
+                    VendorNetwork.sendSetOwner(name);
+                    ownerBox.setValue("");
+                    ownerBox.setFocused(false);
+                }
+                return true;
+            }
+            if (keyCode != InputConstants.KEY_ESCAPE) {
+                return ownerBox.keyPressed(keyCode, scanCode, modifiers) || ownerBox.canConsumeInput();
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override

@@ -36,6 +36,8 @@
   "gui.vendingblock.infinite.tooltip": "Products are not taken from the vendor's inventory",
   "gui.vendingblock.discard": "Discard",
   "gui.vendingblock.discard.tooltip": "Payments are voided, not added to the vendor's inventory",
+  "gui.vendingblock.owner": "Owner",
+  "gui.vendingblock.owner.tooltip": "Set this vendor's owner. Press Enter to apply.",
   "msg.vendingblock.sell": "Bought %s %s for %s %s",
   "msg.vendingblock.giveaway": "Took %s %s",
   "msg.vendingblock.request": "Gave %s %s",
@@ -43,5 +45,6 @@
   "msg.vendingblock.full.player": "You do not have space for the product!",
   "msg.vendingblock.sold": "This vendor is sold out",
   "msg.vendingblock.limit": "You have reached this vendor's limit of %s transactions",
+  "msg.vendingblock.owner": "Vendor owner set to %s",
   "msg.vendingblock.full": "This vendor doesn't have space for payment"
 }

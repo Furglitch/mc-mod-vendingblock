@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import com.furglitch.vendingblock.config.ConfigClient;
 import com.furglitch.vendingblock.config.ConfigServer;
+import com.furglitch.vendingblock.network.VendorNetwork;
 import com.furglitch.vendingblock.registry.BlockRegistry;
 import com.furglitch.vendingblock.registry.ItemRegistry;
 import com.furglitch.vendingblock.registry.MenuRegistry;
@@ -25,6 +26,7 @@ public final class VendingBlock {
         BlockRegistry.init();
         ItemRegistry.init();
         MenuRegistry.init();
+        VendorNetwork.init();
     }
 
     public static ConfigClient getConfig() {
