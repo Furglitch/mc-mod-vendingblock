@@ -2,6 +2,7 @@ package com.furglitch.vendingblock.fabric;
 
 import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.blockentity.renderer.VendorBERenderer;
+import com.furglitch.vendingblock.client.hud.VendorHud;
 import com.furglitch.vendingblock.client.screen.VendorScreen;
 import com.furglitch.vendingblock.registry.BlockEntityRegistry;
 import com.furglitch.vendingblock.registry.BlockRegistry;
@@ -16,6 +17,7 @@ import net.minecraft.client.renderer.RenderType;
 public final class VendingBlockFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        VendorHud.init();
         BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.VENDING_BLOCK.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.DISPLAY_BLOCK.get(), RenderType.cutout());
         MenuRegistry.registerScreenFactory(

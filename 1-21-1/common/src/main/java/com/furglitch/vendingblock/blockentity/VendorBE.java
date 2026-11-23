@@ -90,6 +90,10 @@ public class VendorBE extends BaseContainerBlockEntity {
         setChanged();
     }
 
+    public String getOwnerName() {
+        return ownerName;
+    }
+
     public boolean isOwner(Player player) {
         if (this.ownerID != null && this.ownerID.equals(player.getUUID())) {
             return true;

@@ -2,6 +2,7 @@ package com.furglitch.vendingblock.neoforge;
 
 import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.blockentity.renderer.VendorBERenderer;
+import com.furglitch.vendingblock.client.hud.VendorHud;
 import com.furglitch.vendingblock.client.screen.VendorScreen;
 import com.furglitch.vendingblock.config.ConfigScreen;
 import com.furglitch.vendingblock.registry.BlockEntityRegistry;
@@ -14,6 +15,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 public class VendingBlockNeoForgeClient {
     public static void init(IEventBus modEventBus) {
+        VendorHud.init();
         ModLoadingContext.get().registerExtensionPoint(
             IConfigScreenFactory.class,
             () -> (container, screen) -> ConfigScreen.create(screen)
