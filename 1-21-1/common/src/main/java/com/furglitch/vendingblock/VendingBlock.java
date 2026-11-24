@@ -3,6 +3,7 @@ package com.furglitch.vendingblock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.furglitch.vendingblock.block.VendorBlock;
 import com.furglitch.vendingblock.config.ConfigClient;
 import com.furglitch.vendingblock.config.ConfigServer;
 import com.furglitch.vendingblock.network.VendorNetwork;
@@ -11,6 +12,7 @@ import com.furglitch.vendingblock.registry.ItemRegistry;
 import com.furglitch.vendingblock.registry.MenuRegistry;
 import com.furglitch.vendingblock.registry.TabRegistry;
 
+import dev.architectury.event.events.common.BlockEvent;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 
@@ -27,6 +29,7 @@ public final class VendingBlock {
         ItemRegistry.init();
         MenuRegistry.init();
         VendorNetwork.init();
+        BlockEvent.BREAK.register(VendorBlock::onBreak);
     }
 
     public static ConfigClient getConfig() {

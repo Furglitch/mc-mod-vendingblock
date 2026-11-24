@@ -6,6 +6,7 @@ import java.util.List;
 import com.furglitch.vendingblock.VendingBlock;
 
 import me.shedaniel.autoconfig.ConfigData;
+import net.minecraft.world.entity.player.Player;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
 
@@ -18,18 +19,25 @@ public class ConfigServer implements ConfigData {
     public Admin admin = new Admin();
     public static class Admin {
 
-        enum BreakLevel {
-            ALL("text.autoconfig.vendingblock.option.admin.breakLevel.all"),
-            BLOCK_OWNER("text.autoconfig.vendingblock.option.admin.breakLevel.blockOwner"),
-            MODERATOR("text.autoconfig.vendingblock.option.admin.breakLevel.moderator"),
-            GAMEMASTER("text.autoconfig.vendingblock.option.admin.breakLevel.gamemaster"),
-            ADMIN("text.autoconfig.vendingblock.option.admin.breakLevel.admin"),
-            SERVER_OWNER("text.autoconfig.vendingblock.option.admin.breakLevel.serverOwner");
+        public enum BreakLevel {
+            ALL("text.autoconfig.vendingblock.option.admin.breakLevel.all", 0),
+            BLOCK_OWNER("text.autoconfig.vendingblock.option.admin.breakLevel.blockOwner", -1),
+            MODERATOR("text.autoconfig.vendingblock.option.admin.breakLevel.moderator", 1),
+            GAMEMASTER("text.autoconfig.vendingblock.option.admin.breakLevel.gamemaster", 2),
+            ADMIN("text.autoconfig.vendingblock.option.admin.breakLevel.admin", 3),
+            SERVER_OWNER("text.autoconfig.vendingblock.option.admin.breakLevel.serverOwner", 4);
 
             private final String key;
+            private final int permissionLevel;
 
-            BreakLevel(String key) {
+            BreakLevel(String key, int permissionLevel) {
                 this.key = key;
+                this.permissionLevel = permissionLevel;
+            }
+
+            /** @return true if a player who isn't the owner can break vendors at this level. */
+            public boolean allows(Player player) {
+                return permissionLevel == 0 || (permissionLevel > 0 && player.hasPermissions(permissionLevel));
             }
 
             @Override

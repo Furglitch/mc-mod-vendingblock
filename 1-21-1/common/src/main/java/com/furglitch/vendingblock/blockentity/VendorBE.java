@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.block.VendorBlock;
 import com.furglitch.vendingblock.menu.VendorMenu;
 import com.furglitch.vendingblock.registry.BlockEntityRegistry;
@@ -105,6 +106,10 @@ public class VendorBE extends BaseContainerBlockEntity {
             return true;
         }
         return false;
+    }
+
+    public boolean canBreak(Player player) {
+        return isOwner(player) || VendingBlock.getServerConfig().admin.getBreakLevel().allows(player);
     }
 
     public boolean isInfinite() {

@@ -60,5 +60,6 @@
   "msg.vendingblock.sold": "This vendor is sold out",
   "msg.vendingblock.limit": "You have reached this vendor's limit of %s transactions",
   "msg.vendingblock.owner": "Vendor owner set to %s",
+  "msg.vendingblock.break": "You can't break this vendor",
   "msg.vendingblock.full": "This vendor doesn't have space for payment"
 }

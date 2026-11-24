@@ -7,7 +7,12 @@ import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.blockentity.transaction.VendorBETransaction;
 import com.mojang.serialization.MapCodec;
 
+import dev.architectury.event.EventResult;
+import dev.architectury.utils.value.IntValue;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -68,6 +73,32 @@ public class VendorBlock extends BaseEntityBlock {
             }
         }
         return level.isClientSide() ? InteractionResult.PASS : InteractionResult.SUCCESS;
+    }
+
+    // Break protection
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof VendorBE vendorBE && !vendorBE.canBreak(player)) return 0;
+        return super.getDestroyProgress(state, player, level, pos);
+    }
+
+    public static EventResult onBreak(Level level, BlockPos pos, BlockState state, ServerPlayer player, IntValue xp) {
+        if (level.getBlockEntity(pos) instanceof VendorBE vendorBE && !vendorBE.canBreak(player)) {
+            player.displayClientMessage(Component.translatable("msg.vendingblock.break"), true);
+            return EventResult.interruptFalse();
+        }
+        return EventResult.pass();
+    }
+
+    // Drop stock (slots 0-8) on break. Price, product and facade are ghost items.
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide() && !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VendorBE vendorBE) {
+            for (int i = 0; i < 9; i++) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), vendorBE.getItem(i));
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override
