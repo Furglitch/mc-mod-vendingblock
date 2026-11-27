@@ -4,6 +4,7 @@ import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.blockentity.renderer.VendorBERenderer;
 import com.furglitch.vendingblock.client.hud.VendorHud;
 import com.furglitch.vendingblock.client.screen.VendorScreen;
+import com.furglitch.vendingblock.network.VendorNetwork;
 import com.furglitch.vendingblock.config.ConfigScreen;
 import com.furglitch.vendingblock.registry.BlockEntityRegistry;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -16,6 +17,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 public class VendingBlockNeoForgeClient {
     public static void init(IEventBus modEventBus) {
         VendorHud.init();
+        VendorNetwork.initClient();
         ModLoadingContext.get().registerExtensionPoint(
             IConfigScreenFactory.class,
             () -> (container, screen) -> ConfigScreen.create(screen)

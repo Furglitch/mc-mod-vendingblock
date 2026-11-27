@@ -1,9 +1,14 @@
 package com.furglitch.vendingblock.network;
 
 import com.furglitch.vendingblock.VendingBlock;
+import com.furglitch.vendingblock.config.ConfigServer;
 import com.furglitch.vendingblock.menu.VendorMenu;
 
+import dev.architectury.event.events.client.ClientPlayerEvent;
+import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.networking.NetworkManager;
+import dev.architectury.platform.Platform;
+import dev.architectury.utils.Env;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -42,11 +47,38 @@ public class VendorNetwork {
         }
     }
 
+    public record AnimationPayload(int mode) implements CustomPacketPayload {
+        public static final Type<AnimationPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VendingBlock.MOD_ID, "animation"));
+        public static final StreamCodec<ByteBuf, AnimationPayload> CODEC =
+            ByteBufCodecs.VAR_INT.map(AnimationPayload::new, AnimationPayload::mode);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    private static ConfigServer.Animation.ItemMode serverItemMode;
+
     public static void init() {
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, SetOwnerPayload.TYPE, SetOwnerPayload.CODEC,
             (payload, context) -> context.queue(() -> setOwner(context.getPlayer(), payload.name())));
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, SetGhostPayload.TYPE, SetGhostPayload.CODEC,
             (payload, context) -> context.queue(() -> setGhost(context.getPlayer(), payload.slot(), payload.stack())));
+
+        // Server animation mode, sent on join
+        if (Platform.getEnvironment() == Env.SERVER) {
+            NetworkManager.registerS2CPayloadType(AnimationPayload.TYPE, AnimationPayload.CODEC);
+        }
+        PlayerEvent.PLAYER_JOIN.register(player ->
+            NetworkManager.sendToPlayer(player, new AnimationPayload(VendingBlock.getServerConfig().animation.getItemMode().ordinal())));
+    }
+
+    public static void initClient() {
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, AnimationPayload.TYPE, AnimationPayload.CODEC,
+            (payload, context) -> context.queue(() -> setServerItemMode(payload.mode())));
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> serverItemMode = null);
     }
 
     public static void sendSetOwner(String name) {
@@ -55,6 +87,16 @@ public class VendorNetwork {
 
     public static void sendSetGhost(int slot, ItemStack stack) {
         NetworkManager.sendToServer(new SetGhostPayload(slot, stack));
+    }
+
+    /** @return the connected server's animation mode, or the local server config when not synced. */
+    public static ConfigServer.Animation.ItemMode getServerItemMode() {
+        return serverItemMode != null ? serverItemMode : VendingBlock.getServerConfig().animation.getItemMode();
+    }
+
+    private static void setServerItemMode(int mode) {
+        ConfigServer.Animation.ItemMode[] modes = ConfigServer.Animation.ItemMode.values();
+        serverItemMode = mode >= 0 && mode < modes.length ? modes[mode] : null;
     }
 
     private static void setOwner(Player player, String name) {

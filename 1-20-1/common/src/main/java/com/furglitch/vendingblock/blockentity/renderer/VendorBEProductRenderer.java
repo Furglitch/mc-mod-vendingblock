@@ -3,6 +3,7 @@ package com.furglitch.vendingblock.blockentity.renderer;
 import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.config.ConfigClient;
 import com.furglitch.vendingblock.config.ConfigServer;
+import com.furglitch.vendingblock.network.VendorNetwork;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -40,7 +41,7 @@ public class VendorBEProductRenderer {
 
     private float getRotation(Level level, BlockPos pos) {
         ConfigClient.Animation.ItemMode clientMode = VendingBlock.getConfig().animation.getItemMode();
-        ConfigServer.Animation.ItemMode serverMode = VendingBlock.getServerConfig().animation.getItemMode();
+        ConfigServer.Animation.ItemMode serverMode = VendorNetwork.getServerItemMode();
 
         boolean spinning = clientMode == ConfigClient.Animation.ItemMode.SPINNING
             || (clientMode == ConfigClient.Animation.ItemMode.SERVER && serverMode == ConfigServer.Animation.ItemMode.SPINNING);
@@ -70,7 +71,7 @@ public class VendorBEProductRenderer {
 
     private float getBobbingOffset() {
         ConfigClient.Animation.ItemMode clientMode = VendingBlock.getConfig().animation.getItemMode();
-        ConfigServer.Animation.ItemMode serverMode = VendingBlock.getServerConfig().animation.getItemMode();
+        ConfigServer.Animation.ItemMode serverMode = VendorNetwork.getServerItemMode();
 
         boolean bobbing = clientMode == ConfigClient.Animation.ItemMode.BOBBING
             || (clientMode == ConfigClient.Animation.ItemMode.SERVER && serverMode == ConfigServer.Animation.ItemMode.BOBBING);

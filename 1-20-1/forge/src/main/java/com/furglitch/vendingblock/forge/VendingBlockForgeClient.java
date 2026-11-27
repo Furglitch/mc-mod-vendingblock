@@ -4,6 +4,7 @@ import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.blockentity.renderer.VendorBERenderer;
 import com.furglitch.vendingblock.client.hud.VendorHud;
 import com.furglitch.vendingblock.client.screen.VendorScreen;
+import com.furglitch.vendingblock.network.VendorNetwork;
 import com.furglitch.vendingblock.config.ConfigScreen;
 import com.furglitch.vendingblock.registry.BlockEntityRegistry;
 import com.furglitch.vendingblock.registry.BlockRegistry;
@@ -20,6 +21,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 public class VendingBlockForgeClient {
     public static void init() {
         VendorHud.init();
+        VendorNetwork.initClient();
         ModLoadingContext.get().registerExtensionPoint(
             ConfigScreenHandler.ConfigScreenFactory.class,
             () -> new ConfigScreenHandler.ConfigScreenFactory((mc, screen) -> ConfigScreen.create(screen))

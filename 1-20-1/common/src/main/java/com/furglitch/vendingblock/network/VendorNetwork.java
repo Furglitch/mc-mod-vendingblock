@@ -1,8 +1,11 @@
 package com.furglitch.vendingblock.network;
 
 import com.furglitch.vendingblock.VendingBlock;
+import com.furglitch.vendingblock.config.ConfigServer;
 import com.furglitch.vendingblock.menu.VendorMenu;
 
+import dev.architectury.event.events.client.ClientPlayerEvent;
+import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.networking.NetworkManager;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
@@ -15,6 +18,9 @@ public class VendorNetwork {
 
     private static final ResourceLocation SET_OWNER = new ResourceLocation(VendingBlock.MOD_ID, "set_owner");
     private static final ResourceLocation SET_GHOST = new ResourceLocation(VendingBlock.MOD_ID, "set_ghost");
+    private static final ResourceLocation ANIMATION = new ResourceLocation(VendingBlock.MOD_ID, "animation");
+
+    private static ConfigServer.Animation.ItemMode serverItemMode;
 
     public static void init() {
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, SET_OWNER, (buf, context) -> {
@@ -26,6 +32,21 @@ public class VendorNetwork {
             ItemStack stack = buf.readItem();
             context.queue(() -> setGhost(context.getPlayer(), slot, stack));
         });
+
+        // Server animation mode, sent on join
+        PlayerEvent.PLAYER_JOIN.register(player -> {
+            FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+            buf.writeVarInt(VendingBlock.getServerConfig().animation.getItemMode().ordinal());
+            NetworkManager.sendToPlayer(player, ANIMATION, buf);
+        });
+    }
+
+    public static void initClient() {
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ANIMATION, (buf, context) -> {
+            int mode = buf.readVarInt();
+            context.queue(() -> setServerItemMode(mode));
+        });
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> serverItemMode = null);
     }
 
     public static void sendSetOwner(String name) {
@@ -39,6 +60,16 @@ public class VendorNetwork {
         buf.writeVarInt(slot);
         buf.writeItem(stack);
         NetworkManager.sendToServer(SET_GHOST, buf);
+    }
+
+    /** @return the connected server's animation mode, or the local server config when not synced. */
+    public static ConfigServer.Animation.ItemMode getServerItemMode() {
+        return serverItemMode != null ? serverItemMode : VendingBlock.getServerConfig().animation.getItemMode();
+    }
+
+    private static void setServerItemMode(int mode) {
+        ConfigServer.Animation.ItemMode[] modes = ConfigServer.Animation.ItemMode.values();
+        serverItemMode = mode >= 0 && mode < modes.length ? modes[mode] : null;
     }
 
     private static void setOwner(Player player, String name) {
