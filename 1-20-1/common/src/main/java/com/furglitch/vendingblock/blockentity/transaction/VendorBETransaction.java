@@ -1,6 +1,8 @@
 package com.furglitch.vendingblock.blockentity.transaction;
 
 import com.furglitch.vendingblock.blockentity.VendorBE;
+import com.furglitch.vendingblock.network.VendorNetwork;
+import com.furglitch.vendingblock.network.VendorNetwork.Notification;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -31,6 +33,9 @@ public class VendorBETransaction {
             vendor.addTransaction(buyer);
             syncVendor(vendor);
             buyer.sendSystemMessage(Component.translatable("msg.vendingblock.sell", product.getCount(), product.getHoverName(), price.getCount(), price.getHoverName()));
+            VendorNetwork.notifyOwner(vendor, buyer, Notification.PURCHASE, Component.translatable("msg.vendingblock.sell.owner",
+                buyer.getName(), product.getCount(), product.getHoverName(), location(vendor), price.getCount(), price.getHoverName()));
+            notifyStock(vendor, buyer, product, price);
 
         } else if (playerHasSpace && blockHasStock && !product.isEmpty() && price.isEmpty()) {
             // Giveaway: product is free
@@ -38,6 +43,9 @@ public class VendorBETransaction {
             vendor.addTransaction(buyer);
             syncVendor(vendor);
             buyer.sendSystemMessage(Component.translatable("msg.vendingblock.giveaway", product.getCount(), product.getHoverName()));
+            VendorNetwork.notifyOwner(vendor, buyer, Notification.GIVEAWAY, Component.translatable("msg.vendingblock.giveaway.owner",
+                buyer.getName(), product.getCount(), product.getHoverName(), location(vendor)));
+            notifyStock(vendor, buyer, product, price);
 
         } else if (playerHasPayment && blockHasSpace && product.isEmpty() && !price.isEmpty()) {
             // Donation: player sends price, receives nothing
@@ -45,6 +53,9 @@ public class VendorBETransaction {
             vendor.addTransaction(buyer);
             syncVendor(vendor);
             buyer.sendSystemMessage(Component.translatable("msg.vendingblock.request", price.getCount(), price.getHoverName()));
+            VendorNetwork.notifyOwner(vendor, buyer, Notification.DONATION, Component.translatable("msg.vendingblock.request.owner",
+                buyer.getName(), price.getCount(), price.getHoverName(), location(vendor)));
+            notifyStock(vendor, buyer, product, price);
 
         } else if (!playerHasPayment) {
             buyer.sendSystemMessage(Component.translatable("msg.vendingblock.empty.player", price.getHoverName()));
@@ -227,6 +238,19 @@ public class VendorBETransaction {
                 }
             }
         }
+    }
+
+    // Tell the owner once, on the transaction that sold out or filled the vendor
+    private static void notifyStock(VendorBE vendor, Player buyer, ItemStack product, ItemStack price) {
+        if (!checkStock(vendor, product)) {
+            VendorNetwork.notifyOwner(vendor, buyer, Notification.SOLD_OUT, Component.translatable("msg.vendingblock.sold.owner", location(vendor)));
+        } else if (!checkStockSpace(vendor, product, price)) {
+            VendorNetwork.notifyOwner(vendor, buyer, Notification.FULL, Component.translatable("msg.vendingblock.full.owner", location(vendor)));
+        }
+    }
+
+    private static Component location(VendorBE vendor) {
+        return Component.literal(vendor.getBlockPos().toShortString());
     }
 
     private static void syncVendor(VendorBE vendor) {

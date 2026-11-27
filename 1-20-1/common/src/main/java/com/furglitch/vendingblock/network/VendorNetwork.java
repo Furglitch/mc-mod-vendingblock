@@ -1,6 +1,8 @@
 package com.furglitch.vendingblock.network;
 
 import com.furglitch.vendingblock.VendingBlock;
+import com.furglitch.vendingblock.blockentity.VendorBE;
+import com.furglitch.vendingblock.config.ConfigClient;
 import com.furglitch.vendingblock.config.ConfigServer;
 import com.furglitch.vendingblock.menu.VendorMenu;
 
@@ -11,6 +13,7 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -19,6 +22,9 @@ public class VendorNetwork {
     private static final ResourceLocation SET_OWNER = new ResourceLocation(VendingBlock.MOD_ID, "set_owner");
     private static final ResourceLocation SET_GHOST = new ResourceLocation(VendingBlock.MOD_ID, "set_ghost");
     private static final ResourceLocation ANIMATION = new ResourceLocation(VendingBlock.MOD_ID, "animation");
+    private static final ResourceLocation NOTIFY = new ResourceLocation(VendingBlock.MOD_ID, "notify");
+
+    public enum Notification { PURCHASE, GIVEAWAY, DONATION, SOLD_OUT, FULL }
 
     private static ConfigServer.Animation.ItemMode serverItemMode;
 
@@ -46,6 +52,11 @@ public class VendorNetwork {
             int mode = buf.readVarInt();
             context.queue(() -> setServerItemMode(mode));
         });
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, NOTIFY, (buf, context) -> {
+            int type = buf.readVarInt();
+            Component message = buf.readComponent();
+            context.queue(() -> showNotification(context.getPlayer(), type, message));
+        });
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> serverItemMode = null);
     }
 
@@ -60,6 +71,29 @@ public class VendorNetwork {
         buf.writeVarInt(slot);
         buf.writeItem(stack);
         NetworkManager.sendToServer(SET_GHOST, buf);
+    }
+
+    /** Sends a notification to the vendor's owner, if they're online. Their client config decides whether it's shown. */
+    public static void notifyOwner(VendorBE vendor, Player buyer, Notification type, Component message) {
+        if (vendor.getOwnerID() == null || vendor.getLevel() == null || vendor.getLevel().getServer() == null) return;
+        ServerPlayer owner = vendor.getLevel().getServer().getPlayerList().getPlayer(vendor.getOwnerID());
+        if (owner == null || owner == buyer) return;
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeVarInt(type.ordinal());
+        buf.writeComponent(message);
+        NetworkManager.sendToPlayer(owner, NOTIFY, buf);
+    }
+
+    private static void showNotification(Player player, int type, Component message) {
+        ConfigClient.Messages messages = VendingBlock.getConfig().messages;
+        boolean enabled = switch (type) {
+            case 0 -> messages.isMessagePurchase();
+            case 1 -> messages.isMessageGiveaway();
+            case 2 -> messages.isMessageDonation();
+            case 3 -> messages.isMessageInvEmpty();
+            default -> messages.isMessageInvFull();
+        };
+        if (enabled && player != null) player.displayClientMessage(message, false);
     }
 
     /** @return the connected server's animation mode, or the local server config when not synced. */

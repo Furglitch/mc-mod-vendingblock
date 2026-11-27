@@ -1,6 +1,8 @@
 package com.furglitch.vendingblock.network;
 
 import com.furglitch.vendingblock.VendingBlock;
+import com.furglitch.vendingblock.blockentity.VendorBE;
+import com.furglitch.vendingblock.config.ConfigClient;
 import com.furglitch.vendingblock.config.ConfigServer;
 import com.furglitch.vendingblock.menu.VendorMenu;
 
@@ -12,10 +14,12 @@ import dev.architectury.utils.Env;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -59,6 +63,22 @@ public class VendorNetwork {
         }
     }
 
+    public record NotifyPayload(int kind, Component message) implements CustomPacketPayload {
+        public static final Type<NotifyPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VendingBlock.MOD_ID, "notify"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, NotifyPayload> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, NotifyPayload::kind,
+            ComponentSerialization.STREAM_CODEC, NotifyPayload::message,
+            NotifyPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public enum Notification { PURCHASE, GIVEAWAY, DONATION, SOLD_OUT, FULL }
+
     private static ConfigServer.Animation.ItemMode serverItemMode;
 
     public static void init() {
@@ -70,6 +90,7 @@ public class VendorNetwork {
         // Server animation mode, sent on join
         if (Platform.getEnvironment() == Env.SERVER) {
             NetworkManager.registerS2CPayloadType(AnimationPayload.TYPE, AnimationPayload.CODEC);
+            NetworkManager.registerS2CPayloadType(NotifyPayload.TYPE, NotifyPayload.CODEC);
         }
         PlayerEvent.PLAYER_JOIN.register(player ->
             NetworkManager.sendToPlayer(player, new AnimationPayload(VendingBlock.getServerConfig().animation.getItemMode().ordinal())));
@@ -78,6 +99,8 @@ public class VendorNetwork {
     public static void initClient() {
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, AnimationPayload.TYPE, AnimationPayload.CODEC,
             (payload, context) -> context.queue(() -> setServerItemMode(payload.mode())));
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, NotifyPayload.TYPE, NotifyPayload.CODEC,
+            (payload, context) -> context.queue(() -> showNotification(context.getPlayer(), payload.kind(), payload.message())));
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> serverItemMode = null);
     }
 
@@ -87,6 +110,26 @@ public class VendorNetwork {
 
     public static void sendSetGhost(int slot, ItemStack stack) {
         NetworkManager.sendToServer(new SetGhostPayload(slot, stack));
+    }
+
+    /** Sends a notification to the vendor's owner, if they're online. Their client config decides whether it's shown. */
+    public static void notifyOwner(VendorBE vendor, Player buyer, Notification type, Component message) {
+        if (vendor.getOwnerID() == null || vendor.getLevel() == null || vendor.getLevel().getServer() == null) return;
+        ServerPlayer owner = vendor.getLevel().getServer().getPlayerList().getPlayer(vendor.getOwnerID());
+        if (owner == null || owner == buyer) return;
+        NetworkManager.sendToPlayer(owner, new NotifyPayload(type.ordinal(), message));
+    }
+
+    private static void showNotification(Player player, int type, Component message) {
+        ConfigClient.Messages messages = VendingBlock.getConfig().messages;
+        boolean enabled = switch (type) {
+            case 0 -> messages.isMessagePurchase();
+            case 1 -> messages.isMessageGiveaway();
+            case 2 -> messages.isMessageDonation();
+            case 3 -> messages.isMessageInvEmpty();
+            default -> messages.isMessageInvFull();
+        };
+        if (enabled && player != null) player.displayClientMessage(message, false);
     }
 
     /** @return the connected server's animation mode, or the local server config when not synced. */

@@ -92,6 +92,10 @@ public class VendorBE extends BaseContainerBlockEntity {
         setChanged();
     }
 
+    public UUID getOwnerID() {
+        return ownerID;
+    }
+
     public String getOwnerName() {
         return ownerName;
     }
