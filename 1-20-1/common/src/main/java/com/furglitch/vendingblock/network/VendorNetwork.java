@@ -116,7 +116,7 @@ public class VendorNetwork {
 
     private static void setGhost(Player player, int slot, ItemStack stack) {
         if (player.containerMenu instanceof VendorMenu menu && menu.blockEntity != null && menu.stillValid(player)) {
-            menu.setGhost(slot, stack);
+            menu.setGhost(slot, stack, player);
         }
     }
 }

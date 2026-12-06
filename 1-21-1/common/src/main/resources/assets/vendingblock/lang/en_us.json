@@ -66,5 +66,8 @@
   "msg.vendingblock.request.owner": "%s gave %s %s to your vendor at %s",
   "msg.vendingblock.sold.owner": "Your vendor at %s is out of stock",
   "msg.vendingblock.full.owner": "Your vendor at %s has no space for more payments",
+  "msg.vendingblock.blacklist.product": "%s is blacklisted and can't be sold on this server",
+  "msg.vendingblock.blacklist.facade": "%s is blacklisted and can't be used as a facade",
+  "msg.vendingblock.blacklist.fullBlock": "%s isn't a full block and can't be used as a facade",
   "msg.vendingblock.full": "This vendor doesn't have space for payment"
 }

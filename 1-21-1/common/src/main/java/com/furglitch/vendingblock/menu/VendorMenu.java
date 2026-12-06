@@ -2,9 +2,11 @@ package com.furglitch.vendingblock.menu;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.registry.MenuRegistry;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -61,12 +63,17 @@ public class VendorMenu extends AbstractContainerMenu {
         addSlot(new GhostSlot(container, 9, 116, 53));
 
         // Product slot
-        addSlot(new GhostSlot(container, 10, 116, 17));
+        addSlot(new GhostSlot(container, 10, 116, 17) {
+            @Override
+            public boolean accepts(ItemStack stack) { return !VendingBlock.getServerConfig().admin.isProductBlacklisted(stack); }
+        });
 
         // Facade slot
         addSlot(new GhostSlot(container, 11, 179, 28) {
             @Override
-            public boolean accepts(ItemStack stack) { return VendorBE.isValidFacade(stack); }
+            public boolean accepts(ItemStack stack) {
+                return VendorBE.isValidFacade(stack) && !VendingBlock.getServerConfig().admin.isFacadeBlacklisted(stack);
+            }
 
             @Override
             public int getMaxStackSize() { return 1; }
@@ -108,13 +115,21 @@ public class VendorMenu extends AbstractContainerMenu {
         return slot instanceof GhostSlot ghost && ghost.isActive() && !stack.isEmpty() && ghost.accepts(stack);
     }
 
-    public void setGhost(int slotIndex, ItemStack stack) {
+    public void setGhost(int slotIndex, ItemStack stack, Player player) {
         if (slotIndex < 0 || slotIndex >= slots.size() || !(slots.get(slotIndex) instanceof GhostSlot ghost)) return;
         if (stack.isEmpty()) {
             ghost.set(ItemStack.EMPTY);
         } else if (ghost.accepts(stack)) {
             ghost.set(stack.copyWithCount(Math.min(stack.getCount(), ghost.getMaxStackSize(stack))));
+        } else if (!player.level().isClientSide()) {
+            player.sendSystemMessage(getRejection(slotIndex, stack));
         }
+    }
+
+    private static Component getRejection(int slotIndex, ItemStack stack) {
+        if (slotIndex == 10) return Component.translatable("msg.vendingblock.blacklist.product", stack.getHoverName());
+        if (!VendorBE.isValidFacade(stack)) return Component.translatable("msg.vendingblock.blacklist.fullBlock", stack.getHoverName());
+        return Component.translatable("msg.vendingblock.blacklist.facade", stack.getHoverName());
     }
 
     @Override
@@ -123,7 +138,7 @@ public class VendorMenu extends AbstractContainerMenu {
         if (slotId >= 0 && slotId < slots.size() && slots.get(slotId) instanceof GhostSlot) {
             if (clickType == ClickType.PICKUP || clickType == ClickType.QUICK_MOVE) {
                 ItemStack carried = getCarried();
-                setGhost(slotId, button == 1 && !carried.isEmpty() ? carried.copyWithCount(1) : carried);
+                setGhost(slotId, button == 1 && !carried.isEmpty() ? carried.copyWithCount(1) : carried, player);
             }
             return;
         }

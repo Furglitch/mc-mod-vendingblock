@@ -1,5 +1,6 @@
 package com.furglitch.vendingblock.blockentity.transaction;
 
+import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.network.VendorNetwork;
 import com.furglitch.vendingblock.network.VendorNetwork.Notification;
@@ -15,6 +16,11 @@ public class VendorBETransaction {
         ItemStack product = vendor.getItem(10);
         ItemStack price = vendor.getItem(9);
         if (product.isEmpty() && price.isEmpty()) return;
+
+        if (VendingBlock.getServerConfig().admin.isProductBlacklisted(product)) {
+            buyer.sendSystemMessage(Component.translatable("msg.vendingblock.blacklist.product", product.getHoverName()));
+            return;
+        }
 
         if (vendor.hasReachedLimit(buyer)) {
             buyer.sendSystemMessage(Component.translatable("msg.vendingblock.limit", vendor.getTransactionLimit()));

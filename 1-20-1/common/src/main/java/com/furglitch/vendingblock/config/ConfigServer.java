@@ -2,11 +2,19 @@ package com.furglitch.vendingblock.config;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import com.furglitch.vendingblock.VendingBlock;
 
 import me.shedaniel.autoconfig.ConfigData;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
 
@@ -72,6 +80,36 @@ public class ConfigServer implements ConfigData {
         ));
             public List<String> getBlacklistFacade() { return blacklistFacade; }
             public void setBlacklistFacade(List<String> blacklistFacade) { this.blacklistFacade = blacklistFacade; }
+
+        public boolean isProductBlacklisted(ItemStack stack) {
+            return matches(blacklistProduct, stack);
+        }
+
+        public boolean isFacadeBlacklisted(ItemStack stack) {
+            return matches(blacklistFacade, stack);
+        }
+
+        /** Entries are item ids, ids with * wildcards, or #tags (item or block tags). */
+        private static boolean matches(List<String> patterns, ItemStack stack) {
+            if (patterns == null || stack.isEmpty()) return false;
+            String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            Block block = stack.getItem() instanceof BlockItem blockItem ? blockItem.getBlock() : null;
+
+            for (String pattern : patterns) {
+                if (pattern.startsWith("#")) {
+                    ResourceLocation tag = ResourceLocation.tryParse(pattern.substring(1));
+                    if (tag == null) continue;
+                    if (stack.is(TagKey.create(Registries.ITEM, tag))) return true;
+                    if (block != null && block.defaultBlockState().is(TagKey.create(Registries.BLOCK, tag))) return true;
+                    continue;
+                }
+                if (!pattern.contains(":") && !pattern.startsWith("*")) pattern = "minecraft:" + pattern;
+                if (pattern.contains("*")
+                    ? id.matches(Pattern.quote(pattern).replace("*", "\\E.*\\Q"))
+                    : id.equals(pattern)) return true;
+            }
+            return false;
+        }
 
         private boolean creativeKey = false;
             public boolean isCreativeKey() { return creativeKey; }
