@@ -7,11 +7,7 @@ import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.blockentity.transaction.VendorBETransaction;
 import com.furglitch.vendingblock.menu.VendorMenu;
 
-import dev.architectury.event.EventResult;
-import dev.architectury.utils.value.IntValue;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -81,14 +77,6 @@ public class VendorBlock extends BaseEntityBlock {
     public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof VendorBE vendorBE && !vendorBE.canBreak(player)) return 0;
         return super.getDestroyProgress(state, player, level, pos);
-    }
-
-    public static EventResult onBreak(Level level, BlockPos pos, BlockState state, ServerPlayer player, IntValue xp) {
-        if (level.getBlockEntity(pos) instanceof VendorBE vendorBE && !vendorBE.canBreak(player)) {
-            player.displayClientMessage(Component.translatable("msg.vendingblock.break"), true);
-            return EventResult.interruptFalse();
-        }
-        return EventResult.pass();
     }
 
     // Drop stock (slots 0-8) on break. Price, product and facade are ghost items.

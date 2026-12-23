@@ -1,0 +1,6 @@
+{
+  "parent": "vendingblock:block/vending_block_facade",
+  "textures": {
+    "particle": "block/spruce_planks"
+  }
+}

@@ -24,11 +24,13 @@ public class BlockRegistry {
     public static void init(){
         VENDING_BLOCK = registerBlock("vending_block", () -> new VendorBlock(baseProperties("vending_block")
             .strength(1.0f)
+            .explosionResistance(3600000.0f)
             .sound(SoundType.METAL)
             .noOcclusion()
         ));
         DISPLAY_BLOCK = registerBlock("display_block", () -> new DisplayBlock(baseProperties("display_block")
             .strength(1.0f)
+            .explosionResistance(3600000.0f)
             .sound(SoundType.METAL)
             .noOcclusion()
         ));

@@ -1,8 +1,11 @@
 package com.furglitch.vendingblock.neoforge;
 
+import com.furglitch.vendingblock.blockentity.DisplayBE;
 import com.furglitch.vendingblock.blockentity.VendorBE;
+import com.furglitch.vendingblock.blockentity.renderer.DisplayBERenderer;
 import com.furglitch.vendingblock.blockentity.renderer.VendorBERenderer;
 import com.furglitch.vendingblock.client.hud.VendorHud;
+import com.furglitch.vendingblock.client.screen.DisplayScreen;
 import com.furglitch.vendingblock.client.screen.VendorScreen;
 import com.furglitch.vendingblock.network.VendorNetwork;
 import com.furglitch.vendingblock.config.ConfigScreen;
@@ -31,6 +34,10 @@ public class VendingBlockNeoForgeClient {
             com.furglitch.vendingblock.registry.MenuRegistry.VENDOR_MENU.get(),
             VendorScreen::new
         );
+        event.register(
+            com.furglitch.vendingblock.registry.MenuRegistry.DISPLAY_MENU.get(),
+            DisplayScreen::new
+        );
     }
 
     @SuppressWarnings("unchecked")
@@ -38,6 +45,10 @@ public class VendingBlockNeoForgeClient {
         event.registerBlockEntityRenderer(
             (BlockEntityType<VendorBE>) (BlockEntityType<?>) BlockEntityRegistry.VENDOR_BE.get(),
             VendorBERenderer::new
+        );
+        event.registerBlockEntityRenderer(
+            (BlockEntityType<DisplayBE>) (BlockEntityType<?>) BlockEntityRegistry.DISPLAY_BE.get(),
+            DisplayBERenderer::new
         );
     }
 }

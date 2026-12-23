@@ -1,5 +1,6 @@
 package com.furglitch.vendingblock.blockentity.renderer;
 
+import com.furglitch.vendingblock.block.VendorBlock;
 import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.blockentity.renderer.VendorBEProductRenderer;
 import com.furglitch.vendingblock.blockentity.renderer.VendorBEWarningRenderer;
@@ -24,7 +25,7 @@ public class VendorBERenderer implements BlockEntityRenderer<VendorBE> {
 
     @Override
     public void render(VendorBE entity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        facadeRenderer.renderFacade(entity, poseStack, bufferSource, packedLight, packedOverlay);
+        facadeRenderer.renderFacade(entity, entity.getBlockState().setValue(VendorBlock.FACADE, false), entity.getFacadeState(), poseStack, bufferSource, packedLight, packedOverlay);
 
         ItemStack product = entity.getItem(10);
 

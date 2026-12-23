@@ -4,6 +4,7 @@ import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.config.ConfigClient;
 import com.furglitch.vendingblock.config.ConfigServer;
+import com.furglitch.vendingblock.menu.GhostMenu;
 import com.furglitch.vendingblock.menu.VendorMenu;
 
 import dev.architectury.event.events.client.ClientPlayerEvent;
@@ -115,7 +116,7 @@ public class VendorNetwork {
     }
 
     private static void setGhost(Player player, int slot, ItemStack stack) {
-        if (player.containerMenu instanceof VendorMenu menu && menu.blockEntity != null && menu.stillValid(player)) {
+        if (player.containerMenu instanceof GhostMenu menu && menu.stillValid(player)) {
             menu.setGhost(slot, stack, player);
         }
     }

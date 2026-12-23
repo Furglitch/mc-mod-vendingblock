@@ -2,8 +2,6 @@ package com.furglitch.vendingblock.blockentity.renderer;
 
 import java.util.List;
 
-import com.furglitch.vendingblock.block.VendorBlock;
-import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -16,6 +14,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class VendorBEFacadeRenderer {
@@ -25,13 +24,13 @@ public class VendorBEFacadeRenderer {
 
     private final RandomSource random = RandomSource.create();
 
-    public void renderFacade(VendorBE entity, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        BlockState facade = entity.getFacadeState();
+    /** Retextures the faces of the base model that use its particle texture with the facade block's textures. */
+    public void renderFacade(BlockEntity entity, BlockState base, BlockState facade, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         Level level = entity.getLevel();
         if (facade == null || level == null) return;
 
         Minecraft mc = Minecraft.getInstance();
-        BakedModel baseModel = mc.getBlockRenderer().getBlockModel(entity.getBlockState().setValue(VendorBlock.FACADE, false));
+        BakedModel baseModel = mc.getBlockRenderer().getBlockModel(base);
         BakedModel facadeModel = mc.getBlockRenderer().getBlockModel(facade);
         TextureAtlasSprite baseSprite = baseModel.getParticleIcon();
 

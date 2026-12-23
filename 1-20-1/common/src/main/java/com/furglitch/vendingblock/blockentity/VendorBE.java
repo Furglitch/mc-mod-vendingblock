@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class VendorBE extends BaseContainerBlockEntity {
+public class VendorBE extends BaseContainerBlockEntity implements OwnedBlockEntity {
 
     public static final int SLOT_COUNT = 12;
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
@@ -112,6 +112,7 @@ public class VendorBE extends BaseContainerBlockEntity {
         return false;
     }
 
+    @Override
     public boolean canBreak(Player player) {
         return isOwner(player) || VendingBlock.getServerConfig().admin.getBreakLevel().allows(player);
     }

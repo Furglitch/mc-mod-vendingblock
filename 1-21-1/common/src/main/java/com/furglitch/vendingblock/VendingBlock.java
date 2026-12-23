@@ -3,7 +3,7 @@ package com.furglitch.vendingblock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.furglitch.vendingblock.block.VendorBlock;
+import com.furglitch.vendingblock.blockentity.OwnedBlockEntity;
 import com.furglitch.vendingblock.config.ConfigClient;
 import com.furglitch.vendingblock.config.ConfigServer;
 import com.furglitch.vendingblock.network.VendorNetwork;
@@ -29,7 +29,7 @@ public final class VendingBlock {
         ItemRegistry.init();
         MenuRegistry.init();
         VendorNetwork.init();
-        BlockEvent.BREAK.register(VendorBlock::onBreak);
+        BlockEvent.BREAK.register(OwnedBlockEntity::onBreak);
     }
 
     public static ConfigClient getConfig() {
