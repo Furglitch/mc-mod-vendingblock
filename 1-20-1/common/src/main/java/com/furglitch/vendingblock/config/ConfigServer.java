@@ -115,6 +115,10 @@ public class ConfigServer implements ConfigData {
             public boolean isCreativeKey() { return creativeKey; }
             public void setCreativeKey(boolean creativeKey) { this.creativeKey = creativeKey; }
 
+        private int ledgerSize = 100;
+            public int getLedgerSize() { return ledgerSize; }
+            public void setLedgerSize(int ledgerSize) { this.ledgerSize = ledgerSize; }
+
         private Admin() {}
 
     }

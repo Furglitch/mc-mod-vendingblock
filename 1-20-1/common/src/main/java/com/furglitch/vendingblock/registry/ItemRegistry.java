@@ -3,6 +3,7 @@ package com.furglitch.vendingblock.registry;
 import java.util.function.Supplier;
 
 import com.furglitch.vendingblock.VendingBlock;
+import com.furglitch.vendingblock.item.LedgerItem;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.Registries;
@@ -19,6 +20,7 @@ public class ItemRegistry {
     public static RegistrySupplier<Item> VENDING_BLOCK;
     public static RegistrySupplier<Item> DISPLAY_BLOCK;
     public static RegistrySupplier<Item> VENDOR_KEY;
+    public static RegistrySupplier<Item> LEDGER;
 
     public static void init() {
         VENDING_BLOCK = registerItem("vending_block", () -> new BlockItem(BlockRegistry.VENDING_BLOCK.get(), baseProperties("vending_block")
@@ -35,6 +37,10 @@ public class ItemRegistry {
             if (VendingBlock.getServerConfig().admin.isCreativeKey()) properties.arch$tab(TabRegistry.VENDOR_TAB);
             return new Item(properties);
         });
+
+        LEDGER = registerItem("ledger", () -> new LedgerItem(baseProperties("ledger").stacksTo(1)
+            .arch$tab(TabRegistry.VENDOR_TAB)
+        ));
 
         ITEMS.register();
     }

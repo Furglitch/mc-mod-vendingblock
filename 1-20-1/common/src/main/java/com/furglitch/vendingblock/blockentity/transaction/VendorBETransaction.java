@@ -2,6 +2,7 @@ package com.furglitch.vendingblock.blockentity.transaction;
 
 import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.blockentity.VendorBE;
+import com.furglitch.vendingblock.ledger.LedgerData;
 import com.furglitch.vendingblock.network.VendorNetwork;
 import com.furglitch.vendingblock.network.VendorNetwork.Notification;
 
@@ -41,6 +42,7 @@ public class VendorBETransaction {
             buyer.sendSystemMessage(Component.translatable("msg.vendingblock.sell", product.getCount(), product.getHoverName(), price.getCount(), price.getHoverName()));
             VendorNetwork.notifyOwner(vendor, buyer, Notification.PURCHASE, Component.translatable("msg.vendingblock.sell.owner",
                 buyer.getName(), product.getCount(), product.getHoverName(), location(vendor), price.getCount(), price.getHoverName()));
+            LedgerData.record(vendor, buyer, Notification.PURCHASE, product, price);
             notifyStock(vendor, buyer, product, price);
 
         } else if (playerHasSpace && blockHasStock && !product.isEmpty() && price.isEmpty()) {
@@ -51,6 +53,7 @@ public class VendorBETransaction {
             buyer.sendSystemMessage(Component.translatable("msg.vendingblock.giveaway", product.getCount(), product.getHoverName()));
             VendorNetwork.notifyOwner(vendor, buyer, Notification.GIVEAWAY, Component.translatable("msg.vendingblock.giveaway.owner",
                 buyer.getName(), product.getCount(), product.getHoverName(), location(vendor)));
+            LedgerData.record(vendor, buyer, Notification.GIVEAWAY, product, price);
             notifyStock(vendor, buyer, product, price);
 
         } else if (playerHasPayment && blockHasSpace && product.isEmpty() && !price.isEmpty()) {
@@ -61,6 +64,7 @@ public class VendorBETransaction {
             buyer.sendSystemMessage(Component.translatable("msg.vendingblock.request", price.getCount(), price.getHoverName()));
             VendorNetwork.notifyOwner(vendor, buyer, Notification.DONATION, Component.translatable("msg.vendingblock.request.owner",
                 buyer.getName(), price.getCount(), price.getHoverName(), location(vendor)));
+            LedgerData.record(vendor, buyer, Notification.DONATION, product, price);
             notifyStock(vendor, buyer, product, price);
 
         } else if (!playerHasPayment) {

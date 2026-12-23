@@ -9,6 +9,7 @@ import com.furglitch.vendingblock.config.ConfigServer;
 import com.furglitch.vendingblock.network.VendorNetwork;
 import com.furglitch.vendingblock.registry.BlockRegistry;
 import com.furglitch.vendingblock.registry.ItemRegistry;
+import com.furglitch.vendingblock.ledger.LedgerData;
 import com.furglitch.vendingblock.registry.MenuRegistry;
 import com.furglitch.vendingblock.registry.TabRegistry;
 
@@ -29,6 +30,7 @@ public final class VendingBlock {
         ItemRegistry.init();
         MenuRegistry.init();
         VendorNetwork.init();
+        LedgerData.init();
         BlockEvent.BREAK.register(OwnedBlockEntity::onBreak);
     }
 

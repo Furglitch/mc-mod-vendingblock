@@ -2,8 +2,10 @@ package com.furglitch.vendingblock.network;
 
 import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.blockentity.VendorBE;
+import com.furglitch.vendingblock.client.screen.LedgerScreen;
 import com.furglitch.vendingblock.config.ConfigClient;
 import com.furglitch.vendingblock.config.ConfigServer;
+import com.furglitch.vendingblock.ledger.LedgerData;
 import com.furglitch.vendingblock.menu.GhostMenu;
 import com.furglitch.vendingblock.menu.VendorMenu;
 
@@ -11,6 +13,7 @@ import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.networking.NetworkManager;
 import io.netty.buffer.Unpooled;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +27,7 @@ public class VendorNetwork {
     private static final ResourceLocation SET_GHOST = new ResourceLocation(VendingBlock.MOD_ID, "set_ghost");
     private static final ResourceLocation ANIMATION = new ResourceLocation(VendingBlock.MOD_ID, "animation");
     private static final ResourceLocation NOTIFY = new ResourceLocation(VendingBlock.MOD_ID, "notify");
+    private static final ResourceLocation LEDGER = new ResourceLocation(VendingBlock.MOD_ID, "ledger");
 
     public enum Notification { PURCHASE, GIVEAWAY, DONATION, SOLD_OUT, FULL }
 
@@ -58,6 +62,10 @@ public class VendorNetwork {
             Component message = buf.readComponent();
             context.queue(() -> showNotification(context.getPlayer(), type, message));
         });
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, LEDGER, (buf, context) -> {
+            CompoundTag tag = buf.readNbt();
+            context.queue(() -> LedgerScreen.open(tag));
+        });
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> serverItemMode = null);
     }
 
@@ -72,6 +80,17 @@ public class VendorNetwork {
         buf.writeVarInt(slot);
         buf.writeItem(stack);
         NetworkManager.sendToServer(SET_GHOST, buf);
+    }
+
+    /** Sends the player their ledger and marks it as read. */
+    public static void sendLedger(ServerPlayer player) {
+        LedgerData ledger = LedgerData.get(player.server);
+        CompoundTag tag = new CompoundTag();
+        tag.put("entries", ledger.saveEntries(player.getUUID()));
+        tag.putLong("lastRead", ledger.markRead(player.getUUID()));
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeNbt(tag);
+        NetworkManager.sendToPlayer(player, LEDGER, buf);
     }
 
     /** Sends a notification to the vendor's owner, if they're online. Their client config decides whether it's shown. */

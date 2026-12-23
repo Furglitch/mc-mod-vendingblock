@@ -2,8 +2,10 @@ package com.furglitch.vendingblock.network;
 
 import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.blockentity.VendorBE;
+import com.furglitch.vendingblock.client.screen.LedgerScreen;
 import com.furglitch.vendingblock.config.ConfigClient;
 import com.furglitch.vendingblock.config.ConfigServer;
+import com.furglitch.vendingblock.ledger.LedgerData;
 import com.furglitch.vendingblock.menu.GhostMenu;
 import com.furglitch.vendingblock.menu.VendorMenu;
 
@@ -13,6 +15,7 @@ import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
 import dev.architectury.utils.Env;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -78,6 +81,18 @@ public class VendorNetwork {
         }
     }
 
+    public record LedgerPayload(CompoundTag data) implements CustomPacketPayload {
+        public static final Type<LedgerPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VendingBlock.MOD_ID, "ledger"));
+        public static final StreamCodec<ByteBuf, LedgerPayload> CODEC =
+            ByteBufCodecs.COMPOUND_TAG.map(LedgerPayload::new, LedgerPayload::data);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public enum Notification { PURCHASE, GIVEAWAY, DONATION, SOLD_OUT, FULL }
 
     private static ConfigServer.Animation.ItemMode serverItemMode;
@@ -92,6 +107,7 @@ public class VendorNetwork {
         if (Platform.getEnvironment() == Env.SERVER) {
             NetworkManager.registerS2CPayloadType(AnimationPayload.TYPE, AnimationPayload.CODEC);
             NetworkManager.registerS2CPayloadType(NotifyPayload.TYPE, NotifyPayload.CODEC);
+            NetworkManager.registerS2CPayloadType(LedgerPayload.TYPE, LedgerPayload.CODEC);
         }
         PlayerEvent.PLAYER_JOIN.register(player ->
             NetworkManager.sendToPlayer(player, new AnimationPayload(VendingBlock.getServerConfig().animation.getItemMode().ordinal())));
@@ -102,6 +118,8 @@ public class VendorNetwork {
             (payload, context) -> context.queue(() -> setServerItemMode(payload.mode())));
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, NotifyPayload.TYPE, NotifyPayload.CODEC,
             (payload, context) -> context.queue(() -> showNotification(context.getPlayer(), payload.kind(), payload.message())));
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, LedgerPayload.TYPE, LedgerPayload.CODEC,
+            (payload, context) -> context.queue(() -> LedgerScreen.open(payload.data())));
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> serverItemMode = null);
     }
 
@@ -111,6 +129,15 @@ public class VendorNetwork {
 
     public static void sendSetGhost(int slot, ItemStack stack) {
         NetworkManager.sendToServer(new SetGhostPayload(slot, stack));
+    }
+
+    /** Sends the player their ledger and marks it as read. */
+    public static void sendLedger(ServerPlayer player) {
+        LedgerData ledger = LedgerData.get(player.server);
+        CompoundTag tag = new CompoundTag();
+        tag.put("entries", ledger.saveEntries(player.getUUID(), player.registryAccess()));
+        tag.putLong("lastRead", ledger.markRead(player.getUUID()));
+        NetworkManager.sendToPlayer(player, new LedgerPayload(tag));
     }
 
     /** Sends a notification to the vendor's owner, if they're online. Their client config decides whether it's shown. */
