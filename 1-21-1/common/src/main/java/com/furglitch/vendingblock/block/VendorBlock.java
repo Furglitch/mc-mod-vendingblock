@@ -5,6 +5,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.blockentity.transaction.VendorBETransaction;
+import com.furglitch.vendingblock.menu.VendorMenu;
 import com.mojang.serialization.MapCodec;
 
 import dev.architectury.event.EventResult;
@@ -65,7 +66,7 @@ public class VendorBlock extends BaseEntityBlock {
         if (!level.isClientSide()) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof VendorBE vendorBE) {
-                if (vendorBE.isOwner(player) || (player.isShiftKeyDown() && player.hasPermissions(2))) {
+                if (vendorBE.isOwner(player) || VendorMenu.isAdmin(player)) {
                     player.openMenu(vendorBE);
                 } else {
                     VendorBETransaction.purchase(level, player, vendorBE);

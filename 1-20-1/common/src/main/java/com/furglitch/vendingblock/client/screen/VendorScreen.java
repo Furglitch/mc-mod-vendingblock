@@ -250,7 +250,7 @@ public class VendorScreen extends AbstractContainerScreen<VendorMenu> {
     }
 
     private boolean canAdmin() {
-        return this.minecraft != null && this.minecraft.player != null && this.minecraft.player.hasPermissions(2);
+        return this.minecraft != null && this.minecraft.player != null && VendorMenu.isAdmin(this.minecraft.player);
     }
 
     private boolean isMouseOverToggle(int mouseX, int mouseY, int index) {

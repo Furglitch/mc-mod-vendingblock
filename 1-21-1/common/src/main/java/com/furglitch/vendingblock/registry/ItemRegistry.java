@@ -9,6 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Rarity;
 
 public class ItemRegistry {
 
@@ -17,6 +18,7 @@ public class ItemRegistry {
 
     public static RegistrySupplier<Item> VENDING_BLOCK;
     public static RegistrySupplier<Item> DISPLAY_BLOCK;
+    public static RegistrySupplier<Item> VENDOR_KEY;
 
     public static void init() {
         VENDING_BLOCK = registerItem("vending_block", () -> new BlockItem(BlockRegistry.VENDING_BLOCK.get(), baseProperties("vending_block")
@@ -26,6 +28,13 @@ public class ItemRegistry {
         DISPLAY_BLOCK = registerItem("display_block", () -> new BlockItem(BlockRegistry.DISPLAY_BLOCK.get(), baseProperties("display_block")
             .arch$tab(TabRegistry.VENDOR_TAB)
         ));
+
+        // Creative tab visibility is read once at startup
+        VENDOR_KEY = registerItem("vendor_key", () -> {
+            Item.Properties properties = baseProperties("vendor_key").stacksTo(1).rarity(Rarity.EPIC);
+            if (VendingBlock.getServerConfig().admin.isCreativeKey()) properties.arch$tab(TabRegistry.VENDOR_TAB);
+            return new Item(properties);
+        });
 
         ITEMS.register();
     }

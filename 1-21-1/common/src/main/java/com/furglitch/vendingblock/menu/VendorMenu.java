@@ -4,6 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.blockentity.VendorBE;
+import com.furglitch.vendingblock.registry.ItemRegistry;
 import com.furglitch.vendingblock.registry.MenuRegistry;
 
 import net.minecraft.network.chat.Component;
@@ -95,6 +96,11 @@ public class VendorMenu extends AbstractContainerMenu {
         }
     }
 
+    /** @return true if the player is holding the Vendor's Key, which unlocks admin settings. */
+    public static boolean isAdmin(Player player) {
+        return player.getMainHandItem().is(ItemRegistry.VENDOR_KEY.get());
+    }
+
     public void setAdminOpen(boolean open) {
         this.adminOpen = open;
     }
@@ -159,14 +165,14 @@ public class VendorMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player player, int id) {
         // Admin toggles
         if (id == 0 || id == 1) {
-            if (!player.hasPermissions(2)) return false;
+            if (!isAdmin(player)) return false;
             data.set(id, data.get(id) == 1 ? 0 : 1);
             return true;
         }
 
         // Trade limit: 2 = -1, 3 = +1, 4 = -10, 5 = +10
         if (id >= 2 && id <= 5) {
-            if (blockEntity == null || !blockEntity.isOwner(player)) return false;
+            if (blockEntity == null || !(blockEntity.isOwner(player) || isAdmin(player))) return false;
             data.set(2, Mth.clamp(data.get(2) + step(id - 2), 0, 999));
             return true;
         }

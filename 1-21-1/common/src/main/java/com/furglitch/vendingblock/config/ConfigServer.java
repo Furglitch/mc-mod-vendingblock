@@ -60,7 +60,7 @@ public class ConfigServer implements ConfigData {
             public void setBreakLevel(BreakLevel breakLevel) { this.breakLevel = breakLevel; }
 
         private List<String> blacklistProduct = new ArrayList<>(List.of(
-            "vendingblock:admin_key"
+            "vendingblock:vendor_key"
         ));
             public List<String> getBlacklistProduct() { return blacklistProduct; }
             public void setBlacklistProduct(List<String> blacklistProduct) { this.blacklistProduct = blacklistProduct; }
@@ -111,7 +111,7 @@ public class ConfigServer implements ConfigData {
             return false;
         }
 
-        private boolean creativeKey = false;
+        private boolean creativeKey = true;
             public boolean isCreativeKey() { return creativeKey; }
             public void setCreativeKey(boolean creativeKey) { this.creativeKey = creativeKey; }
 

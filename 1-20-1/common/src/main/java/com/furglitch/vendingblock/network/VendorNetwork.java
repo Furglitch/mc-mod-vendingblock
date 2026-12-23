@@ -107,7 +107,7 @@ public class VendorNetwork {
     }
 
     private static void setOwner(Player player, String name) {
-        if (!player.hasPermissions(2) || !name.matches("[A-Za-z0-9_]{1,16}")) return;
+        if (!VendorMenu.isAdmin(player) || !name.matches("[A-Za-z0-9_]{1,16}")) return;
         if (player.containerMenu instanceof VendorMenu menu && menu.blockEntity != null) {
             menu.blockEntity.setOwnerName(name);
             player.sendSystemMessage(Component.translatable("msg.vendingblock.owner", name));
