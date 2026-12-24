@@ -56,6 +56,10 @@ public class DisplayBE extends BlockEntity implements OwnedBlockEntity, MenuProv
         setChanged();
     }
 
+    public String getOwnerName() {
+        return ownerName;
+    }
+
     public boolean isOwner(Player player) {
         if (ownerID != null && ownerID.equals(player.getUUID())) {
             return true;

@@ -3,6 +3,7 @@ package com.furglitch.vendingblock.client.hud;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.furglitch.vendingblock.blockentity.DisplayBE;
 import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.blockentity.transaction.VendorBETransaction;
 
@@ -13,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -35,9 +37,16 @@ public class VendorHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.options.hideGui || mc.screen != null) return;
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
-        if (!(mc.level.getBlockEntity(hit.getBlockPos()) instanceof VendorBE vendor)) return;
 
-        List<Line> lines = getLines(vendor);
+        List<Line> lines;
+        BlockEntity blockEntity = mc.level.getBlockEntity(hit.getBlockPos());
+        if (blockEntity instanceof VendorBE vendor) {
+            lines = getLines(vendor);
+        } else if (blockEntity instanceof DisplayBE display) {
+            lines = getLines(display);
+        } else {
+            return;
+        }
 
         int width = 0, height = 0;
         for (Line line : lines) {
@@ -97,6 +106,21 @@ public class VendorHud {
         // Trade limit
         if (vendor.getTransactionLimit() > 0) {
             lines.add(text(Component.translatable("hint.vendingblock.limit", vendor.getTransactionLimit()), COLOR_LABEL));
+        }
+        return lines;
+    }
+
+    public static List<Line> getLines(DisplayBE display) {
+        List<Line> lines = new ArrayList<>();
+        Component owner = display.getOwnerName() != null
+            ? Component.translatable("hint.vendingblock.display.owner", display.getOwnerName())
+            : Component.translatable("hint.vendingblock.display.owner.none");
+        lines.add(text(owner, COLOR_TEXT));
+
+        if (display.getItem().isEmpty()) {
+            lines.add(text(Component.translatable("hint.vendingblock.display.empty"), COLOR_LABEL));
+        } else {
+            lines.add(item(display.getItem()));
         }
         return lines;
     }

@@ -1,5 +1,7 @@
 package com.furglitch.vendingblock.integration.jade;
 
+import java.util.List;
+
 import com.furglitch.vendingblock.VendingBlock;
 import com.furglitch.vendingblock.blockentity.VendorBE;
 import com.furglitch.vendingblock.client.hud.VendorHud;
@@ -19,9 +21,12 @@ public enum VendorComponentProvider implements IBlockComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-        if (!(accessor.getBlockEntity() instanceof VendorBE vendor)) return;
+        if (accessor.getBlockEntity() instanceof VendorBE vendor) appendLines(tooltip, VendorHud.getLines(vendor));
+    }
 
-        for (VendorHud.Line line : VendorHud.getLines(vendor)) {
+    /** Adds HUD lines to a Jade tooltip, so both show the same information. */
+    static void appendLines(ITooltip tooltip, List<VendorHud.Line> lines) {
+        for (VendorHud.Line line : lines) {
             MutableComponent text = line.text().copy().withStyle(style -> style.withColor(line.color()));
             if (line.icon().isEmpty()) {
                 tooltip.add(text);
