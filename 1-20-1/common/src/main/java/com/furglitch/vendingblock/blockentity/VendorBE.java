@@ -9,7 +9,10 @@ import com.furglitch.vendingblock.block.VendorBlock;
 import com.furglitch.vendingblock.menu.VendorMenu;
 import com.furglitch.vendingblock.registry.BlockEntityRegistry;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -21,6 +24,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Container;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -34,7 +38,9 @@ import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class VendorBE extends BaseContainerBlockEntity implements OwnedBlockEntity {
+public class VendorBE extends BaseContainerBlockEntity implements OwnedBlockEntity, WorldlyContainer {
+
+    private static final int[] STOCK_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
 
     public static final int SLOT_COUNT = 12;
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
@@ -221,7 +227,7 @@ public class VendorBE extends BaseContainerBlockEntity implements OwnedBlockEnti
         }
     }
 
-    // Price, product and facade are ghost slots, so hoppers can only use the stock slots
+    // Automation can restock the stock slots, but never take items out
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return slot < 9;
@@ -229,7 +235,22 @@ public class VendorBE extends BaseContainerBlockEntity implements OwnedBlockEnti
 
     @Override
     public boolean canTakeItem(Container target, int slot, ItemStack stack) {
-        return slot < 9;
+        return false;
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        return STOCK_SLOTS;
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        return canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return false;
     }
 
     @Override

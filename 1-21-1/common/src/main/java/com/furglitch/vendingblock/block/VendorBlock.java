@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import com.furglitch.vendingblock.blockentity.VendorBE;
+import com.furglitch.vendingblock.registry.BlockEntityRegistry;
 import com.furglitch.vendingblock.blockentity.transaction.VendorBETransaction;
 import com.furglitch.vendingblock.menu.VendorMenu;
 import com.mojang.serialization.MapCodec;
@@ -92,7 +93,7 @@ public class VendorBlock extends BaseEntityBlock {
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new VendorBE(pos, state);
+        return BlockEntityRegistry.VENDOR_BE.get().create(pos, state);
     }
 
     @Override
