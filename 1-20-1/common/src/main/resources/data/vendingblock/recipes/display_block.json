@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "G G",
+    "WWW"
+  ],
+  "key": {
+    "G": [
+      {
+        "tag": "c:glass_panes"
+      },
+      {
+        "tag": "forge:glass_panes"
+      }
+    ],
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "count": 1,
+    "item": "vendingblock:display_block"
+  }
+}

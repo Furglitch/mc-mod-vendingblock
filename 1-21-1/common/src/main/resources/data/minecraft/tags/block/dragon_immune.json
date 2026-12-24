@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "vendingblock:vending_block",
-    "vendingblock:display_block"
+    "vendingblock:vending_block"
   ]
 }

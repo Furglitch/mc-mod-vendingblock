@@ -7,18 +7,23 @@
     "WWW"
   ],
   "key": {
-    "G": {
-      "tag": "c:glass_panes"
-    },
+    "G": [
+      {
+        "tag": "c:glass_panes"
+      },
+      {
+        "tag": "forge:glass_panes"
+      }
+    ],
     "E": {
       "item": "minecraft:emerald"
     },
     "W": {
-      "tag": "planks"
+      "tag": "minecraft:planks"
     }
   },
   "result": {
     "count": 1,
-    "id": "vendingblock:vending_block"
+    "item": "vendingblock:vending_block"
   }
 }
