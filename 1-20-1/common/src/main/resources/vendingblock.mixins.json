@@ -3,9 +3,9 @@
   "package": "com.furglitch.vendingblock.mixin",
   "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
-  "client": [
-  ],
+  "client": [],
   "mixins": [
+    "compat.CarryOnPickupMixin"
   ],
   "injectors": {
     "defaultRequire": 1
